@@ -50,7 +50,8 @@ const others = products.filter((x) => x.slug !== p.slug);
   .pdp__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); align-items: start; }
   .pdp__img { margin: 0; position: sticky; top: 100px; }
   .pdp__img img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%); box-shadow: var(--shadow); }
-  .pdp h1 { font-size: var(--step-5); margin: 6px 0 10px; }
+  .pdp__copy { container-type: inline-size; min-width: 0; }
+  .pdp h1 { font-size: min(var(--step-5), 11.6cqi); margin: 6px 0 10px; }
   .pdp__price { font-size: 1.9rem; font-weight: 600; color: var(--engine); margin: 0 0 var(--s3); }
   .pdp__price small { font-size: .8rem; color: var(--steel); font-family: var(--f-body); font-weight: 400; }
   .pdp__inc { list-style: none; padding: 0; margin: var(--s3) 0; display: grid; gap: 8px; }

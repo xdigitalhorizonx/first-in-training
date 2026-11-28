@@ -7,7 +7,7 @@ const tracks = [
   { n: '01', k: 'Group', h: 'Academy-style workouts', img: 'hose-roll-drill', alt: 'Candidate in a weight vest pulling a hose line', p: `${sessionInfo.what} Hose pulls, stair climbs, carries and kettlebells, the kind of work the academy and the hiring tests ask for.`, f: [`${money(sessionInfo.price)} a session`, '3 to 4 a month', 'First one free'], cta: ['/events', 'See dates'] },
   { n: '02', k: 'Classroom', h: 'One classroom session a month', img: 'coach-briefing', alt: 'F.I.T. coach briefing a group between drills', p: 'Topics range from interview preparation, personal training and fitness, and nutrition coaching to fire science and EMS.', f: ['Once a month', 'Members: Zoom or in person'], cta: ['/shop/monthly-membership', 'Membership'] },
   { n: '03', k: '1:1', h: 'Personal training and study', img: 'coach-grey', alt: 'F.I.T. coach at an outdoor session', p: 'Study sessions, personal training and personalized programs with the trainer you choose. You set the time and place with them.', f: [`${money(one.price)} an hour`, 'Warm-up and cool-down included'], cta: [`/shop/${one.slug}`, 'Book 1:1'] },
-  { n: '04', k: 'Plans', h: 'Workout + nutrition plans', img: 'farmer-carry', alt: 'Candidates doing farmer carries', p: 'Weekly personalized workouts with strength, cardio, stretching and recovery, paired with nutrition guidance and weekly check-ins.', f: ['1, 6 or 12 months', `From ${money(plan.price)}`], cta: [`/shop/${plan.slug}`, 'See plans'] },
+  { n: '04', k: 'Plans', h: 'Workout & nutrition plans', img: 'farmer-carry', alt: 'Candidates doing farmer carries', p: 'Weekly personalized workouts with strength, cardio, stretching and recovery, paired with nutrition guidance and weekly check-ins.', f: ['1, 6 or 12 months', `From ${money(plan.price)}`], cta: [`/shop/${plan.slug}`, 'See plans'] },
 ];
 ---
 <Base preload="/img/ground-drill.webp" title="Firefighter candidate training in Las Vegas" description="Group academy-style workouts, a monthly classroom session, 1:1 training and study, and personal workout plans for aspiring firefighters in Las Vegas." crumbs={[{ name: 'Training', path: '/training' }]}>
@@ -47,15 +47,18 @@ const tracks = [
 <style>
   .tr { display: grid; gap: var(--s6); }
   .tr__row { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: var(--s5); align-items: center; }
+  .tr__row--flip { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
   .tr__row--flip .tr__img { order: 2; }
+  .tr__copy { container-type: inline-size; }
+  .tr__copy h2 { font-size: min(var(--step-4), 9.5cqi); }
   .tr__img { margin: 0; position: relative; }
   .tr__img img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%); box-shadow: var(--shadow); }
   .tr__n { position: absolute; left: -10px; bottom: -18px; font-size: 3.4rem; font-weight: 600; color: var(--engine); line-height: 1; text-shadow: 0 2px 0 #fff; }
   .tr__copy h2 { margin: 10px 0; }
   .tr__facts { list-style: none; padding: 0; margin: var(--s3) 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .tr__facts li { font-size: .78rem; padding: 6px 10px; background: var(--soot); color: #fff; }
-  .tr-test { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); align-items: center; color: #e9eae6; }
+  .tr-test { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); align-items: center; color: var(--on-dark); }
   .tr-test h2 { color: #fff; margin: 0; }
   .tr-test__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--s3); }
-  @media (max-width: 860px) { .tr__row, .tr-test { grid-template-columns: 1fr; gap: var(--s3); } .tr__row--flip .tr__img { order: 0; } .tr__n { left: 8px; } }
+  @media (max-width: 860px) { .tr__row, .tr-test { grid-template-columns: 1fr; gap: var(--s3); } .tr__row--flip { grid-template-columns: 1fr; } .tr__row--flip .tr__img { order: 0; } .tr__n { left: 8px; } }
 </style>

@@ -46,7 +46,8 @@ const people = crew.map(([s, n]) => ({ '@type': 'Person', '@id': `${site.url}/ab
   .ab__crew { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
   .ab__ph { display: block; overflow: hidden; width: calc(100% + 2 * var(--s4)); margin: calc(-1 * var(--s4)) calc(-1 * var(--s4)) var(--s3); aspect-ratio: 1 / 1; }
   .ab__ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--fp); transform: scale(1.3); transform-origin: var(--fp); }
-  .ab__p h3 { margin: 4px 0 0; font-size: var(--step-3); }
+  .ab__p { container-type: inline-size; }
+  .ab__p h3 { margin: 4px 0 0; font-size: min(var(--step-3), 11cqi); }
   .ab__k { font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--engine); margin: 0; }
   .ab__what { display: grid; grid-template-columns: 1fr 1.2fr; gap: var(--s5); }
   .ab__what h2 { margin: 0; }

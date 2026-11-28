@@ -100,7 +100,7 @@ export const runBands = [
   { label: 'Optimal', max: 619, text: 'under 10:20' },
   { label: 'Recommended', max: 689, text: '10:20 to 11:29' },
   { label: 'Marginal', max: 794, text: '11:30 to 13:14' },
-  { label: 'Inadequate', max: Infinity, text: 'over 13:15' },
+  { label: 'Inadequate', max: Infinity, text: '13:15 or slower' },
 ];
 export const lvfrDocs = {
   process: 'https://files.lasvegasnevada.gov/fire-rescue/2026/Firefighter-Trainee-Recruitment-Process-April2026.pdf',

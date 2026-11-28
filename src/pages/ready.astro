@@ -94,6 +94,7 @@ const graph = [{
   .rd-out { position: sticky; top: 100px; background: var(--soot); color: #f1f2ee; padding: var(--s5) var(--s4); background-image: var(--diamond); }
   .rd-out:focus { outline: none; }
   .rd-out .lede { color: rgba(255,255,255,.85); }
+  .rd-out .eyebrow { color: var(--signal-hi); }
   .rd-verdict { font-size: var(--step-4); color: #fff; }
   .rd-list { list-style: none; padding: 0; margin: var(--s3) 0; display: grid; gap: 10px; }
   .rd-list li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 14px; background: rgba(255,255,255,.06); border-left: 6px solid var(--steel); }
@@ -146,19 +147,20 @@ const graph = [{
       const gap = st.better === 'higher' ? st.academy - v : v - st.academy;
       rows.push({ st, v, lvl, gap });
     }
-    if (bad) { (form.querySelector('.err input') as HTMLInputElement)?.focus(); return; }
-    if (!rows.length) { const f = form.querySelector('.field')!; f.querySelector('.msg')!.textContent = 'Enter at least one event.'; (f.querySelector('input') as HTMLInputElement).focus(); return; }
+    const reset = () => { out.querySelector('[data-verdict]')!.textContent = 'Waiting on your numbers.'; out.querySelector('[data-summary]')!.textContent = 'Fix the highlighted event and press Score me again.'; out.querySelector('[data-list]')!.innerHTML = ''; (out.querySelector('[data-run]') as HTMLElement).hidden = true; out.querySelector('[data-saved]')!.textContent = ''; };
+    if (bad) { reset(); (form.querySelector('.err input') as HTMLInputElement)?.focus(); return; }
+    if (!rows.length) { reset(); out.querySelector('[data-summary]')!.textContent = 'Fill in the events you\'ve tested and press Score me.'; const f = form.querySelector('.field')!; f.querySelector('.msg')!.textContent = 'Enter at least one event.'; (f.querySelector('input') as HTMLInputElement).focus(); return; }
     const n = rows.length, acad = rows.filter((r) => r.lvl === 'academy').length, below = rows.filter((r) => r.lvl === 'below').length;
     const v = out.querySelector('[data-verdict]')!, sum = out.querySelector('[data-summary]')!;
-    if (below) { v.textContent = 'Not yet.'; sum.textContent = `${below} of ${n} events are under LVFR's hiring cutoff. One miss fails the whole test, so these come first.`; }
+    if (below) { v.textContent = 'Not yet.'; sum.textContent = n === 1 ? `That's under LVFR's hiring cutoff. One miss fails the whole test, so it comes first.` : `${below} of ${n} events ${below === 1 ? 'is' : 'are'} under LVFR's hiring cutoff. One miss fails the whole test, so ${below === 1 ? 'it comes' : 'these come'} first.`; }
     else if (acad === n && n === 6) { v.textContent = 'Academy-ready.'; sum.textContent = 'You meet the academy standard in all six events. Keep it there, and put your time into the written test and interview.'; }
-    else if (acad === n) { v.textContent = 'On track.'; sum.textContent = `You meet the academy standard in the ${n} events you entered. Test the other ${6 - n} to see the full picture.`; }
-    else { v.textContent = 'Hire-ready, not academy-ready.'; sum.textContent = `You'd pass the hiring test in these ${n} events, but ${n - acad} are short of the academy standard you're tested on from day one.`; }
+    else if (acad === n) { v.textContent = 'On track.'; sum.textContent = `You meet the academy standard in the ${n === 1 ? 'event' : `${n} events`} you entered. Test the other ${6 - n} to see the full picture.`; }
+    else { v.textContent = 'Hire-ready, not academy-ready.'; sum.textContent = `You'd pass the hiring test in ${n === 1 ? 'this event' : `these ${n} events`}, but ${n === 1 ? 'it is' : `${n - acad} ${n - acad === 1 ? 'is' : 'are'}`} short of the academy standard you're tested on from day one.`; }
     const list = out.querySelector('[data-list]')!; list.innerHTML = '';
     rows.forEach(({ st, v: val, lvl, gap }) => {
       const li = document.createElement('li'); li.dataset.lvl = lvl;
       const tag = lvl === 'academy' ? 'Academy standard' : lvl === 'hire' ? 'Passes hiring' : 'Below hiring cutoff';
-      const more = lvl === 'academy' ? 'Meets the academy standard.' : `${st.unit === 'm:ss' ? fmt(gap) + ' faster' : gap + ' ' + st.unit + ' more'} to reach the academy standard (${show(st, st.academy)}).`;
+      const more = lvl === 'academy' ? 'Meets the academy standard.' : `${st.unit === 'm:ss' ? fmt(gap) + ' faster' : (Math.round(gap * 10) / 10) + ' ' + st.unit + ' more'} to reach the academy standard (${show(st, st.academy)}).`;
       li.innerHTML = `<b></b><span class="mono"></span><small></small>`;
       li.querySelector('b')!.textContent = st.label; li.querySelector('.mono')!.textContent = `${show(st, val)} · ${tag}`; li.querySelector('small')!.textContent = more;
       list.appendChild(li);

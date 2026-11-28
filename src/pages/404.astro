@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found" description="That page isn't on the F.I.T. site. Head to training, the shop or the events calendar." noindex>
+  <section class="phero phero--plain">
+    <div class="wrap">
+      <p class="eyebrow">404</p>
+      <h1>Wrong <span class="leaf">address.</span></h1>
+      <p class="lede">That page isn't here. It may have moved when the site was rebuilt.</p>
+      <p class="nf__go"><a class="btn" href="/">Back to home</a> <a class="btn btn--ghost" href="/training">See training</a> <a class="btn btn--ghost" href="/events">Upcoming sessions</a></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf__go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--s4); }
+</style>

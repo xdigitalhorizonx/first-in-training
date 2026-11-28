@@ -21,7 +21,7 @@ export const products = [
   {
     id: 'personal-plan',
     slug: 'personal-workout-nutrition-plan',
-    name: 'Personal workout + nutrition plan',
+    name: 'Personal workout & nutrition plan',
     kicker: '1, 6 or 12 months',
     price: 20000,
     variants: [

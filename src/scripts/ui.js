@@ -60,7 +60,7 @@ function floatingButton() {
   // true only where actual glyphs (not just a block's box) or a form control sit under the button
   const covers = (el, r) => {
     if (fab.contains(el)) return false;
-    if (el.matches('input, textarea, select, button, label, .btn')) return true;
+    if (el.matches('input, textarea, select, button, label, summary, .btn')) return true;
     return [...el.childNodes].some((n) => {
       if (n.nodeType !== 3 || !n.textContent.trim()) return false;
       range.selectNodeContents(n);
@@ -146,5 +146,5 @@ function onTheClock() {
     if (taps === 1) window.scrollTo({ top: 0 });
     if (taps >= 5) { taps = 0; start(); }
   });
-  console.log('%c F.I.T. %c On the clock: type "sdc" anywhere and run the page like LVFR\'s sprint-drag-carry. Academy standard is 1:50.', 'background:#cc371d;color:#fff;padding:4px 8px;font-weight:700', 'color:#13233f;font-weight:600');
+  console.log('%c F.I.T. %c On the clock: type "sdc" anywhere and run the page like LVFR\'s sprint-drag-carry. Academy standard is 1:50.', 'background:#c4231a;color:#fff;padding:4px 8px;font-weight:700', 'color:#242120;font-weight:600');
 }

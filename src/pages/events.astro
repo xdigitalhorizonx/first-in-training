@@ -91,9 +91,10 @@ const graph = upcomingSessions.map((s) => ({
   .ev__empty p:last-child { margin: 0; }
   .ev__past { list-style: none; padding: 0; margin: 0; }
   .ev__past li .mono { white-space: nowrap; }
+  .ev__past li .chip { justify-self: start; }
   .ev__past li { display: grid; grid-template-columns: max-content 1fr 1.4fr auto; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--steel); }
   .ev__past li span:nth-child(2) { color: var(--soot); font-weight: 700; }
-  .ev__side { color: #e9eae6; padding: var(--s4); position: sticky; top: 100px; }
+  .ev__side { color: var(--on-dark); padding: var(--s4); position: sticky; top: 100px; }
   .ev__side h2 { color: #fff; margin-top: 0; }
   .ev__side h3 { color: var(--gold-1); font-size: .8rem; font-family: var(--f-mono); letter-spacing: .1em; margin: var(--s3) 0 6px; }
   .ev__side ul { margin: 0; padding-left: 18px; } .ev__side p { margin: 0; }
@@ -101,7 +102,7 @@ const graph = upcomingSessions.map((s) => ({
   .ev__side .btn { margin-top: var(--s3); }
   .ev-more { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); align-items: center; }
   @media (max-width: 900px) { .ev, .ev-more { grid-template-columns: 1fr; } .ev__side { position: static; } }
-  @media (max-width: 560px) { .ev__item { grid-template-columns: auto 1fr; } .ev__item form { grid-column: 1 / -1; } .ev__past li { grid-template-columns: 1fr auto; } .ev__past li span:nth-child(3) { grid-column: 1 / -1; } .ev__past li .mono { color: var(--soot); } }
+  @media (max-width: 560px) { .ev__item { grid-template-columns: auto 1fr; } .ev__item form { grid-column: 1 / -1; } .ev__past li { grid-template-columns: 1fr auto; row-gap: 4px; } .ev__past li .chip { grid-row: 1; grid-column: 2; justify-self: end; } .ev__past li span:nth-child(2), .ev__past li span:nth-child(3) { grid-column: 1 / -1; } .ev__past li .mono { color: var(--soot); } }
 </style>
 <script>
   import { bindAdd } from '../scripts/addcart.js';
