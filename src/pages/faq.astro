@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import { faqFit, faqHiring, faqSchema } from '../data/faq.js';
+---
+<Base title="FAQ: sessions, pricing and Las Vegas fire hiring" description="Answers about F.I.T. sessions, pricing, what to bring, 1:1 training, and how Las Vegas-area fire departments test candidates." crumbs={[{ name: 'FAQ', path: '/faq' }]} graph={[faqSchema('https://www.firstintraininglv.com/faq#faq', [...faqFit, ...faqHiring])]}>
+  <section class="phero phero--plain">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>FAQ</span></nav>
+      <p class="eyebrow">Straight answers</p>
+      <h1>Questions, <span class="leaf">answered.</span></h1>
+    </div>
+  </section>
+  <div class="trim trim--thin"></div>
+  <section class="section bg-concrete grain">
+    <div class="wrap fq">
+      <div><h2>Training with F.I.T.</h2><div class="faq" data-faq>{faqFit.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div></div>
+      <div><h2>Getting hired in Southern Nevada</h2><div class="faq" data-faq>{faqHiring.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div><a class="link-arrow fq__more" href="/hiring">Full hiring guide <span aria-hidden="true">→</span></a></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .fq { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); align-items: start; }
+  .fq h2 { margin-top: 0; font-size: var(--step-3); }
+  .fq__more { margin-top: var(--s3); display: inline-flex; }
+  @media (max-width: 860px) { .fq { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site.js';
+---
+<Base title="Contact F.I.T." description="Email First in Training (F.I.T.) about 1:1 personal training, plans, membership or group sessions in Las Vegas." crumbs={[{ name: 'Contact', path: '/contact' }]}>
+  <section class="phero phero--plain">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Contact</span></nav>
+      <p class="eyebrow">Want 1:1 personal training?</p>
+      <h1>Tell us what you're <span class="leaf">training for.</span></h1>
+      <p class="lede">Reach out and let us know what we can help you with: 1:1 time, a plan, the membership or your first session.</p>
+    </div>
+  </section>
+  <div class="trim trim--thin"></div>
+  <section class="section bg-concrete grain">
+    <div class="wrap ct">
+      <form class="ct__form tag" data-mail novalidate>
+        <span class="tag__stripe"></span>
+        <div class="field"><label for="n">Full name</label><input id="n" name="name" autocomplete="name" required /><span class="msg" data-msg></span></div>
+        <div class="field"><label for="e">Email</label><input id="e" name="email" type="email" autocomplete="email" required /><span class="msg" data-msg></span></div>
+        <div class="field"><label for="t">What's it about?</label>
+          <select id="t" name="topic"><option>1:1 personal training</option><option>Workout + nutrition plan</option><option>Monthly membership</option><option>Group sessions</option><option>Something else</option></select></div>
+        <div class="field"><label for="m">Message</label><textarea id="m" name="message" required placeholder="Which department you're testing for, when, and what you want help with."></textarea><span class="msg" data-msg></span></div>
+        <button class="btn" type="submit">Open in my email app</button>
+        <p class="ct__fine">This opens a pre-filled email to {site.email} in your own email app. Nothing is sent until you press send there.</p>
+      </form>
+      <aside class="ct__side">
+        <div class="ct__block" id="email"><h2>Email</h2><a class="ct__big" href={`mailto:${site.email}`}>{site.email}</a></div>
+        {site.phone && <div class="ct__block" id="text"><h2>Text</h2><p><a href={site.textHref}>{site.phone}</a></p></div>}
+        <div class="ct__block"><h2>Follow</h2><p><a href={site.instagram} rel="noopener">Instagram @firstintraininglv</a><br /><a href={site.tiktok} rel="noopener">TikTok @firstintraininglv</a></p></div>
+        <div class="ct__block"><h2>Where we train</h2><p>Outdoors in Las Vegas parks. Recent sessions were at Majestic Park and Bill Briare Park. Each session's spot is on the <a href="/events">events page</a>.</p></div>
+      </aside>
+    </div>
+  </section>
+</Base>
+<style>
+  .ct { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: var(--s5); align-items: start; }
+  .ct__form { display: grid; gap: var(--s3); }
+  .ct__form .btn { justify-self: start; }
+  .ct__fine { font-size: .85rem; color: var(--steel); margin: 0; }
+  .ct__side { display: grid; gap: var(--s4); }
+  .ct__block h2 { font-size: .8rem; font-family: var(--f-mono); letter-spacing: .12em; color: var(--engine); margin: 0 0 6px; }
+  .ct__block p { margin: 0; }
+  .ct__big { font-family: var(--f-display); font-weight: 800; font-size: clamp(1.2rem, 1rem + 1.2vw, 1.9rem); word-break: break-all; }
+  @media (max-width: 860px) { .ct { grid-template-columns: 1fr; } }
+</style>
+<script>
+  import { site } from '../data/site.js';
+  const f = document.querySelector<HTMLFormElement>('[data-mail]')!;
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let ok = true;
+    f.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]').forEach((el) => {
+      const bad = !el.value.trim() || (el.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value));
+      el.closest('.field')!.classList.toggle('err', bad);
+      el.closest('.field')!.querySelector('[data-msg]')!.textContent = bad ? (el.type === 'email' && el.value ? 'Check the email address.' : 'This one is needed.') : '';
+      if (bad && ok) { el.focus(); ok = false; }
+    });
+    if (!ok) return;
+    const d = new FormData(f);
+    const body = `${d.get('message')}\n\n${d.get('name')}\n${d.get('email')}`;
+    window.location.href = `mailto:${site.email}?subject=${encodeURIComponent('Website: ' + d.get('topic'))}&body=${encodeURIComponent(body)}`;
+  });
+</script>

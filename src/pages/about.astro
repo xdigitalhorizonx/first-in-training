@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site.js';
+const crew = [['nicholas-deluca', 'Nicholas Deluca', '44% 46%'], ['jimi-vargas', 'Jimi Vargas', '35% 46%'], ['phillip-shamburger', 'Phillip Shamburger', '57% 46%']];
+const people = crew.map(([s, n]) => ({ '@type': 'Person', '@id': `${site.url}/about#${s}`, name: n, image: `${site.url}/img/${s}.webp`, worksFor: { '@id': site.url + '/#business' } }));
+---
+<Base preload="/img/founders-majestic-park.webp" title="The crew: three Las Vegas firefighters" description="First in Training (F.I.T.) was founded by three local firefighters, Nicholas Deluca, Jimi Vargas and Phillip Shamburger, to help candidates show up prepared." crumbs={[{ name: 'Crew', path: '/about' }]} graph={people}>
+  <section class="phero phero--split">
+    <div class="phero__img"><img src="/img/founders-majestic-park.webp" alt="" width="706" height="1000" fetchpriority="high" style="object-position: 50% 30%" /></div>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Crew</span></nav>
+      <p class="eyebrow">Our why</p>
+      <h1>Built by people who <span class="leaf">do the job.</span></h1>
+      <p class="lede">F.I.T. helps aspiring firefighters prepare for the demands of the career. We give candidates the guidance, accountability and supportive community they need to show up prepared, and take their next step toward serving others.</p>
+    </div>
+  </section>
+  <div class="trim"></div>
+  <section class="section bg-concrete grain">
+    <div class="wrap">
+      <h2 class="ab__h">Meet the crew</h2>
+      <ul class="ab__crew">
+        {crew.map(([s, n, fp], i) => (
+          <li class="tag ab__p rv">
+            <span class="tag__stripe"></span>
+            <span class="ab__ph" style={`--fp:${fp}`}><img src={`/img/${s}.webp`} alt="" width="465" height="461" loading={i ? 'lazy' : 'eager'} /></span>
+            <p class="mono ab__k">F.I.T. team</p>
+            <h3>{n}</h3>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <section class="section bg-paper">
+    <div class="wrap ab__what">
+      <div><p class="eyebrow">What we do</p><h2>Strength, endurance, knowledge and confidence.</h2></div>
+      <div>
+        <p>We combine fire-academy-style workouts, study support and interview preparation. Every month there are 3 to 4 group sessions of academy-style workouts and 1 classroom session, covering anything from interview preparation, personal training and fitness, and nutrition coaching to fire science and EMS.</p>
+        <p>If you'd rather work 1 on 1, we offer study sessions, personal training and personalized training programs.</p>
+        <div class="ab__cta"><a class="btn" href="/events">First session free</a><a class="link-arrow" href="/training">How training works <span aria-hidden="true">→</span></a></div>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .ab__h { margin-top: 0; }
+  .ab__crew { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
+  .ab__ph { display: block; overflow: hidden; width: calc(100% + 2 * var(--s4)); margin: calc(-1 * var(--s4)) calc(-1 * var(--s4)) var(--s3); aspect-ratio: 1 / 1; }
+  .ab__ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--fp); transform: scale(1.3); transform-origin: var(--fp); }
+  .ab__p h3 { margin: 4px 0 0; font-size: var(--step-3); }
+  .ab__k { font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--engine); margin: 0; }
+  .ab__what { display: grid; grid-template-columns: 1fr 1.2fr; gap: var(--s5); }
+  .ab__what h2 { margin: 0; }
+  .ab__cta { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; margin-top: var(--s3); }
+  @media (max-width: 860px) { .ab__crew { grid-template-columns: 1fr; max-width: 420px; } .ab__what { grid-template-columns: 1fr; } }
+</style>

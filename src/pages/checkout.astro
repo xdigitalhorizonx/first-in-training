@@ -1,0 +1,97 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Checkout (demo)" description="Demo checkout for F.I.T. programs. No payment is taken." path="/checkout" demo crumbs={[{ name: 'Cart', path: '/cart' }, { name: 'Checkout', path: '/checkout' }]}>
+  <section class="phero phero--plain">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Home</a><span>/</span><a href="/cart">Cart</a><span>/</span><span>Checkout</span></div>
+      <h1>Checkout</h1>
+      <p class="lede">Demo checkout. Nothing is charged and no card is asked for.</p>
+    </div>
+  </section>
+  <section class="section bg-concrete grain">
+    <div class="wrap co-grid">
+      <form class="tag co-form" data-co novalidate>
+        <div data-signed-in hidden class="notice" style="margin-bottom:var(--s3)"></div>
+        <div data-guest class="notice" style="margin-bottom:var(--s3)">Have a demo account? <a href="/account?next=/checkout">Sign in</a> to save this order to your history.</div>
+        <h3>Your details</h3>
+        <div class="co-fields">
+          <div class="field"><label for="co-name">Full name</label><input id="co-name" name="name" autocomplete="name" required /><span class="msg"></span></div>
+          <div class="field"><label for="co-email">Email</label><input id="co-email" name="email" type="email" autocomplete="email" required /><span class="msg"></span></div>
+          <div class="field"><label for="co-phone">Phone (optional)</label><input id="co-phone" name="phone" type="tel" autocomplete="tel" /><span class="msg"></span></div>
+          <div class="field"><label for="co-notes">Anything we should know? (optional)</label><textarea id="co-notes" name="notes" placeholder="Department you're applying to, test dates, injuries we should plan around…"></textarea></div>
+        </div>
+        <fieldset class="first-free">
+          <legend>First group session</legend>
+          <label><input type="checkbox" name="firstFree" /> This is my first F.I.T. session (it's free)</label>
+        </fieldset>
+        <h3 style="margin-top:var(--s4)">Payment</h3>
+        <div class="notice notice--demo"><b>Demo mode:</b> the live store will take Cash App, Apple Pay, Google Pay and cards here. This preview places a demo order and charges nothing.</div>
+        <p class="msg" data-co-err role="alert" style="color:var(--engine)"></p>
+        <button class="btn" type="submit" style="margin-top:var(--s3)">Place demo order</button>
+      </form>
+      <aside class="tag" data-co-summary>
+        <h3>Order</h3>
+        <div data-co-lines></div>
+        <div class="co-total"><span>Subtotal</span><span class="price" data-co-sub></span></div>
+        <div class="co-total" data-co-discount hidden><span>First session free</span><span class="price" data-co-disc></span></div>
+        <div class="co-total big"><span>Total today</span><span class="price" data-co-total></span></div>
+        <a href="/cart" class="link-arrow" style="margin-top:12px">Edit cart</a>
+      </aside>
+    </div>
+  </section>
+  <style>
+    .co-grid { display: grid; grid-template-columns: 1fr 400px; gap: var(--s5); align-items: start; }
+    @media (max-width: 900px) { .co-grid { grid-template-columns: 1fr; } }
+    .co-fields { display: grid; gap: var(--s3); }
+    .first-free { border: 0; padding: 0; margin: var(--s3) 0 0; }
+    .first-free legend { font-family: var(--f-mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; margin-bottom: 8px; }
+    .first-free label { display: flex; gap: 10px; align-items: center; }
+    .first-free input { width: 20px; height: 20px; accent-color: var(--engine); }
+    .co-total { display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); }
+    .co-total.big { font-weight: 800; font-size: 1.15rem; }
+    :global(.co-line) { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: .95rem; }
+  </style>
+  <script>
+    import { cart, auth, orders, money } from '../scripts/store.js';
+    const form = document.querySelector('[data-co]');
+    const items = cart.items();
+    if (!items.length) location.replace('/cart');
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const lines = document.querySelector('[data-co-lines]');
+    lines.innerHTML = items.map((i) => `<div class="co-line"><span>${i.qty} × ${esc(i.name)}${i.variant ? ' · ' + esc(i.variant) : ''}</span><span class="price">${money(i.price * i.qty)}${i.recurring ? '/mo' : ''}</span></div>`).join('');
+    const firstFree = form.querySelector('[name=firstFree]');
+    const groupItem = () => items.find((i) => i.id === 'group-training-session' || i.id.startsWith('event-'));
+    function totals() {
+      const sub = cart.subtotal();
+      const g = groupItem();
+      const disc = firstFree.checked && g ? g.price : 0;
+      document.querySelector('[data-co-sub]').textContent = money(sub);
+      document.querySelector('[data-co-discount]').hidden = !disc;
+      document.querySelector('[data-co-disc]').textContent = '−' + money(disc);
+      document.querySelector('[data-co-total]').textContent = money(sub - disc);
+      return { sub, disc };
+    }
+    firstFree.addEventListener('change', totals); totals();
+    const u = auth.current();
+    if (u) {
+      form.name.value = u.name; form.email.value = u.email; form.phone.value = u.phone || '';
+      const si = document.querySelector('[data-signed-in]'); si.hidden = false; si.textContent = `Signed in as ${u.name} (${u.email}). This order will show in your account.`;
+      document.querySelector('[data-guest]').hidden = true;
+    }
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let ok = true;
+      form.querySelectorAll('.field').forEach((f) => f.classList.remove('err'));
+      const need = [['name', (v) => v.trim().length > 1, 'Enter your name.'], ['email', (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Enter a valid email.']];
+      need.forEach(([n, test, msg]) => { const el = form[n]; const f = el.closest('.field'); if (!test(el.value)) { ok = false; f.classList.add('err'); f.querySelector('.msg').textContent = msg; } else f.querySelector('.msg').textContent = ''; });
+      if (!ok) { form.querySelector('.err input')?.focus(); return; }
+      const { disc } = totals();
+      const order = orders.place({ email: u ? u.email : form.email.value, name: form.name.value, contact: { email: form.email.value, phone: form.phone.value }, items: cart.items(), notes: form.notes.value + (disc ? ' [first session free applied]' : '') });
+      order.discount = disc;
+      try { sessionStorage.setItem('fit.lastOrder', JSON.stringify(order)); } catch {}
+      cart.clear();
+      location.href = '/order-confirmed';
+    });
+  </script>
+</Base>

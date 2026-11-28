@@ -1,0 +1,84 @@
+---
+import Base from '../../layouts/Base.astro';
+import { depts, cpatLocal, verified, lvfrDocs } from '../../data/hiring.js';
+export function getStaticPaths() { return depts.map((d) => ({ params: { slug: d.slug }, props: { d } })); }
+const { d } = Astro.props;
+const when = new Date(verified + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const others = depts.filter((x) => x.slug !== d.slug);
+const rows = [
+  ['Written test', d.written],
+  ['Physical test', d.physical],
+  ['EMT', d.emt],
+  ['Other steps', d.steps],
+  ['When they hire', d.window],
+];
+const faq = [
+  [`Does ${d.name} require the CPAT?`, d.cpat ? `Yes. ${d.physical}` : `No. ${d.physical}`],
+  [`What written test does ${d.name} use?`, d.written],
+  ...(d.emt ? [[`Do I need my EMT for ${d.name}?`, d.emt]] : []),
+];
+const graph = [{ '@type': 'FAQPage', '@id': `https://www.firstintraininglv.com/hiring/${d.slug}#faq`, mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
+---
+<Base title={`How to get hired at ${d.name}`} description={`${d.name}'s written test, physical test, EMT rules and hiring steps, summarized from its own pages and checked ${when}. Plus how F.I.T. trains you for it.`} crumbs={[{ name: 'Hiring guide', path: '/hiring' }, { name: d.short, path: `/hiring/${d.slug}` }]} graph={graph}>
+  <section class="phero phero--plain">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/hiring">Hiring guide</a><span>/</span><span>{d.short}</span></nav>
+      <p class="eyebrow">{d.short} · last checked {when}</p>
+      <h1>{d.name}</h1>
+      <p class="lede">{d.cpat ? 'This department asks for a CPAT card.' : 'This department does not use the CPAT.'} Here's the whole process in plain words.</p>
+    </div>
+  </section>
+  <div class="trim trim--thin"></div>
+
+  <section class="section bg-concrete grain">
+    <div class="wrap dp">
+      <div class="dp-rows">
+        {rows.map(([k, v]) => (
+          <div class="dp-row rv"><h2 class="dp-k">{k}</h2><p>{v ?? 'Not published on the department\'s pages when we last checked. Ask the department directly.'}</p></div>
+        ))}
+        {d.physicalEvents && (
+          <div class="dp-row rv"><h2 class="dp-k">The six events</h2>
+            <ul class="dp-ev">{d.physicalEvents.map(([e, s]) => <li><span>{e}</span><b class="mono">{s}</b></li>)}</ul>
+          </div>
+        )}
+        {d.extra && <div class="dp-row rv"><h2 class="dp-k">After you're hired</h2><p>{d.extra}</p></div>}
+        {d.cpat && <div class="dp-row rv"><h2 class="dp-k">CPAT in Vegas</h2><p>{cpatLocal.where} {cpatLocal.cost}. {cpatLocal.next} {cpatLocal.notes}</p></div>}
+        <p class="dp-src">Summarized from <a href={d.source} rel="noopener">{d.name}'s own page</a>{d.short === 'LVFR' && <> and its <a href={lvfrDocs.process} rel="noopener">recruitment process</a> and <a href={lvfrDocs.academy} rel="noopener">academy fitness</a> documents</>}. Confirm there before you apply.</p>
+      </div>
+      <aside class="dp-side">
+        <div class="tag">
+          <span class="tag__stripe"></span>
+          <p class="eyebrow">How F.I.T. preps you</p>
+          <ul class="dp-prep">{d.prep.map((p) => <li>{p}</li>)}</ul>
+          <a class="btn" href="/events">First session free</a>
+          {d.short === 'LVFR' && <p style="margin-top:16px"><a class="link-arrow" href="/ready">Check your numbers against LVFR <span aria-hidden="true">→</span></a></p>}
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section bg-paper">
+    <div class="wrap">
+      <p class="eyebrow">Quick answers</p>
+      <h2>{d.short} questions</h2>
+      <div class="faq" data-faq>{faq.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}</div>
+      <p class="dp-more">Other departments: {others.map((o, i) => <>{i > 0 && ' · '}<a href={`/hiring/${o.slug}`}>{o.name}</a></>)}</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .dp { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--s5); align-items: start; }
+  .dp-rows { display: grid; gap: 0; }
+  .dp-row { display: grid; grid-template-columns: 200px 1fr; gap: var(--s3); padding-block: var(--s3); border-top: 2px solid var(--soot); }
+  .dp-row p { margin: 0; }
+  .dp-k { font-size: var(--step-1); margin: 0; }
+  .dp-ev { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .dp-ev li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; background: #fff; }
+  .dp-ev b { color: var(--engine); white-space: nowrap; }
+  .dp-src { font-size: .88rem; color: var(--steel); border-top: 2px solid var(--soot); padding-top: var(--s3); }
+  .dp-side { position: sticky; top: 100px; }
+  .dp-prep { padding-left: 1.1em; margin: 0 0 var(--s3); display: grid; gap: 8px; }
+  .dp-more { margin-top: var(--s4); }
+  @media (max-width: 900px) { .dp { grid-template-columns: 1fr; } .dp-side { position: static; } }
+  @media (max-width: 560px) { .dp-row { grid-template-columns: 1fr; gap: 8px; } }
+</style>

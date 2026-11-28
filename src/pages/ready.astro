@@ -1,0 +1,177 @@
+---
+import Base from '../layouts/Base.astro';
+import { lvfrStandards, runBands, lvfrDocs, verified } from '../data/hiring.js';
+const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const show = (st, v) => (st.unit === 'm:ss' ? fmt(v) : `${v} ${st.unit}`);
+const faq = [
+  ['Does Las Vegas Fire & Rescue use the CPAT?', 'No. LVFR runs its own Firefighter Physical Assessment: hex-bar deadlift, power throw, hand-release push-ups, sprint-drag-carry, leg tucks and a 1.5 mile run. It is pass/fail with one attempt. Henderson and North Las Vegas ask for the CPAT, and Clark County uses its own Candidate Ability Test.'],
+  ['What are the LVFR academy fitness standards?', 'LVFR\'s academy checks are harder than the hiring test: a 220 lb hex-bar deadlift for 3 reps, a 20 ft power throw, 30 hand-release push-ups, a 1:50 sprint-drag-carry, 10 leg tucks and a 13:30 1.5 mile run. LVFR\'s hiring document says recruits are tested on these on day one of the academy.'],
+  ['What 1.5 mile time should I aim for?', 'LVFR\'s academy fitness document suggests under 10:20 as optimal for firefighters and 10:20 to 11:29 as recommended. The hiring cutoff is 15:00 and the academy minimum is 13:30.'],
+];
+const graph = [{
+  '@type': 'FAQPage', '@id': 'https://www.firstintraininglv.com/ready#faq',
+  mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+}];
+---
+<Base title="Am I academy-ready? LVFR fitness check" description="Score yourself against Las Vegas Fire & Rescue's published hiring and academy fitness standards in two minutes, then train for the gaps with local firefighters." crumbs={[{ name: 'Am I ready?', path: '/ready' }]} graph={graph}>
+  <section class="phero phero--plain">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Am I ready?</span></nav>
+      <p class="eyebrow">Free self-check · 2 minutes</p>
+      <h1>Am I <span class="leaf">academy</span>-ready?</h1>
+      <p class="lede">Put in your numbers for the six events Las Vegas Fire &amp; Rescue tests. You'll see where you stand against the hiring test and the tougher academy standard.</p>
+    </div>
+  </section>
+  <div class="trim trim--thin"></div>
+
+  <section class="section bg-concrete grain">
+    <div class="wrap rd">
+      <form class="rd-form tag" data-ready novalidate>
+        <span class="tag__stripe"></span>
+        <h2 class="rd-h">Your numbers</h2>
+        <p class="rd-note">Leave an event blank if you haven't tested it. Nothing leaves this browser.</p>
+        <div class="rd-grid">
+          {lvfrStandards.map((st) => (
+            <div class="field">
+              <label for={st.id}>{st.label}</label>
+              <input id={st.id} name={st.id} inputmode={st.unit === 'm:ss' ? 'numeric' : 'decimal'} placeholder={st.unit === 'm:ss' ? 'm:ss' : st.unit} autocomplete="off" data-unit={st.unit} />
+              <span class="hint">{st.hint} Hiring {show(st, st.hire)} · academy {show(st, st.academy)}</span>
+              <span class="msg" aria-live="polite"></span>
+            </div>
+          ))}
+        </div>
+        <button class="btn" type="submit">Score me</button>
+      </form>
+
+      <div class="rd-out" data-out tabindex="-1" aria-live="polite">
+        <p class="eyebrow">Your result</p>
+        <h2 class="rd-verdict" data-verdict>Waiting on your numbers.</h2>
+        <p class="lede" data-summary>Fill in the events you've tested and press Score me. Each one is checked against LVFR's hiring cutoff and its academy standard.</p>
+        <ol class="rd-list" data-list></ol>
+        <p class="rd-run" data-run hidden></p>
+        <div class="rd-cta">
+          <a class="btn btn--gold" href="/events">Book your free first session</a>
+          <a class="btn btn--ghost" href="/hiring">See every department's test</a>
+        </div>
+        <p class="rd-saved" data-saved></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-paper">
+    <div class="wrap rd-std">
+      <div>
+        <p class="eyebrow">The standard</p>
+        <h2>Hiring vs academy</h2>
+        <p>Passing the hiring test gets you in the door. LVFR's hiring document says recruits are tested on the academy standard on day one, so that's the number to train for.</p>
+        <p class="rd-src">From LVFR's <a href={lvfrDocs.process} rel="noopener">recruitment process</a> and <a href={lvfrDocs.academy} rel="noopener">academy fitness requirements</a> (April 2026). Last checked {new Date(verified + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}.</p>
+      </div>
+      <div class="rd-table" role="table" aria-label="LVFR fitness standards">
+        <div role="row" class="rd-tr rd-th"><span role="columnheader">Event</span><span role="columnheader">Hiring</span><span role="columnheader">Academy</span></div>
+        {lvfrStandards.map((st) => (
+          <div role="row" class="rd-tr"><span role="cell">{st.label}</span><span role="cell" class="mono">{show(st, st.hire)}</span><span role="cell" class="mono red">{show(st, st.academy)}</span></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-concrete">
+    <div class="wrap">
+      <p class="eyebrow">Quick answers</p>
+      <h2>Test questions</h2>
+      <div class="faq" data-faq>
+        {faq.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .rd { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--s5); align-items: start; }
+  .rd-h { font-size: var(--step-3); }
+  .rd-note { color: var(--steel); font-size: .92rem; }
+  .rd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin-block: var(--s3) var(--s4); }
+  .rd-out { position: sticky; top: 100px; background: var(--soot); color: #f1f2ee; padding: var(--s5) var(--s4); background-image: var(--diamond); }
+  .rd-out:focus { outline: none; }
+  .rd-out .lede { color: rgba(255,255,255,.85); }
+  .rd-verdict { font-size: var(--step-4); color: #fff; }
+  .rd-list { list-style: none; padding: 0; margin: var(--s3) 0; display: grid; gap: 10px; }
+  .rd-list li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 14px; background: rgba(255,255,255,.06); border-left: 6px solid var(--steel); }
+  .rd-list li[data-lvl='academy'] { border-color: var(--trim); }
+  .rd-list li[data-lvl='hire'] { border-color: var(--gold-2); }
+  .rd-list li[data-lvl='below'] { border-color: #e2453c; }
+  .rd-list b { font-weight: 700; }
+  .rd-list small { grid-column: 1 / -1; color: rgba(255,255,255,.72); font-size: .85rem; }
+  .rd-list .mono { font-size: .85rem; }
+  .rd-run { font-size: .95rem; color: rgba(255,255,255,.85); }
+  .rd-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--s4); }
+  .rd-saved { font-family: var(--f-mono); font-size: .7rem; letter-spacing: .06em; color: rgba(255,255,255,.6); margin-top: var(--s3); }
+  .rd-std { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: var(--s5); align-items: start; }
+  .rd-src { font-size: .88rem; color: var(--steel); }
+  .rd-table { background: #fff; box-shadow: var(--shadow); }
+  .rd-tr { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .rd-th { background: var(--soot); color: #fff; font-family: var(--f-mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; }
+  @media (max-width: 900px) { .rd, .rd-std { grid-template-columns: 1fr; } .rd-out { position: static; } }
+  @media (max-width: 560px) { .rd-grid { grid-template-columns: 1fr; } .rd-tr { grid-template-columns: 1.3fr 1fr 1fr; padding: 12px; font-size: .9rem; } }
+</style>
+
+<script>
+  import { lvfrStandards, runBands } from '../data/hiring.js';
+  import { auth } from '../scripts/store.js';
+  const form = document.querySelector('[data-ready]') as HTMLFormElement;
+  const out = document.querySelector('[data-out]') as HTMLElement;
+  const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+  const parse = (raw: string, unit: string): number | null | 'bad' => {
+    const v = raw.trim(); if (!v) return null;
+    if (unit === 'm:ss') {
+      const m = v.match(/^(\d{1,2})(?::(\d{1,2}))?$/); if (!m) return 'bad';
+      const sec = m[2] === undefined ? Number(m[1]) * 60 : Number(m[1]) * 60 + Number(m[2]);
+      return m[2] !== undefined && Number(m[2]) > 59 ? 'bad' : sec;
+    }
+    const n = Number(v.replace(',', '.')); return Number.isFinite(n) && n >= 0 ? n : 'bad';
+  };
+  const show = (st: any, v: number) => (st.unit === 'm:ss' ? fmt(v) : `${v} ${st.unit === 'reps' && v === 1 ? 'rep' : st.unit}`);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let bad = false; const rows: any[] = [];
+    for (const st of lvfrStandards) {
+      const input = form.elements.namedItem(st.id) as HTMLInputElement;
+      const field = input.closest('.field')!; const msg = field.querySelector('.msg')!;
+      const v = parse(input.value, st.unit);
+      field.classList.toggle('err', v === 'bad'); msg.textContent = v === 'bad' ? (st.unit === 'm:ss' ? 'Use minutes:seconds, like 11:45.' : 'Enter a number.') : '';
+      if (v === 'bad') { bad = true; continue; }
+      if (v === null) continue;
+      const meets = (t: number) => (st.better === 'higher' ? v >= t : v <= t);
+      const lvl = meets(st.academy) ? 'academy' : meets(st.hire) ? 'hire' : 'below';
+      const gap = st.better === 'higher' ? st.academy - v : v - st.academy;
+      rows.push({ st, v, lvl, gap });
+    }
+    if (bad) { (form.querySelector('.err input') as HTMLInputElement)?.focus(); return; }
+    if (!rows.length) { const f = form.querySelector('.field')!; f.querySelector('.msg')!.textContent = 'Enter at least one event.'; (f.querySelector('input') as HTMLInputElement).focus(); return; }
+    const n = rows.length, acad = rows.filter((r) => r.lvl === 'academy').length, below = rows.filter((r) => r.lvl === 'below').length;
+    const v = out.querySelector('[data-verdict]')!, sum = out.querySelector('[data-summary]')!;
+    if (below) { v.textContent = 'Not yet.'; sum.textContent = `${below} of ${n} events are under LVFR's hiring cutoff. One miss fails the whole test, so these come first.`; }
+    else if (acad === n && n === 6) { v.textContent = 'Academy-ready.'; sum.textContent = 'You meet the academy standard in all six events. Keep it there, and put your time into the written test and interview.'; }
+    else if (acad === n) { v.textContent = 'On track.'; sum.textContent = `You meet the academy standard in the ${n} events you entered. Test the other ${6 - n} to see the full picture.`; }
+    else { v.textContent = 'Hire-ready, not academy-ready.'; sum.textContent = `You'd pass the hiring test in these ${n} events, but ${n - acad} are short of the academy standard you're tested on from day one.`; }
+    const list = out.querySelector('[data-list]')!; list.innerHTML = '';
+    rows.forEach(({ st, v: val, lvl, gap }) => {
+      const li = document.createElement('li'); li.dataset.lvl = lvl;
+      const tag = lvl === 'academy' ? 'Academy standard' : lvl === 'hire' ? 'Passes hiring' : 'Below hiring cutoff';
+      const more = lvl === 'academy' ? 'Meets the academy standard.' : `${st.unit === 'm:ss' ? fmt(gap) + ' faster' : gap + ' ' + st.unit + ' more'} to reach the academy standard (${show(st, st.academy)}).`;
+      li.innerHTML = `<b></b><span class="mono"></span><small></small>`;
+      li.querySelector('b')!.textContent = st.label; li.querySelector('.mono')!.textContent = `${show(st, val)} · ${tag}`; li.querySelector('small')!.textContent = more;
+      list.appendChild(li);
+    });
+    const run = rows.find((r) => r.st.id === 'run'); const runEl = out.querySelector('[data-run]') as HTMLElement;
+    if (run) { const b = runBands.find((x) => run.v <= x.max)!; runEl.hidden = false; runEl.textContent = `Your 1.5 mile time is "${b.label}" on LVFR's suggested scale for firefighters (${b.text}).`; } else runEl.hidden = true;
+    const saved = out.querySelector('[data-saved]')!; const u = auth.current();
+    try {
+      const key = 'fit.ready.v1'; const all = JSON.parse(localStorage.getItem(key) || '{}'); const who = u ? u.email : '_guest';
+      (all[who] = all[who] || []).push({ at: new Date().toISOString(), verdict: v.textContent, results: rows.map((r) => ({ id: r.st.id, label: r.st.label, value: show(r.st, r.v), lvl: r.lvl })) });
+      localStorage.setItem(key, JSON.stringify(all));
+      saved.textContent = u ? 'Saved to your demo account history.' : 'Sign in to a demo account to keep a history of your checks.';
+    } catch { saved.textContent = ''; }
+    out.focus({ preventScroll: true }); out.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  });
+</script>

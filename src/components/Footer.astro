@@ -1,0 +1,53 @@
+---
+import { site } from '../data/site.js';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="trim trim--thin" aria-hidden="true"></div>
+  <div class="wrap" style="padding-top:var(--s6)">
+    <div class="foot-grid">
+      <div>
+        <img class="foot-logo" src="/img/fit-logo-white.svg" alt="First in Training (F.I.T.)" width="198" height="80" loading="lazy" />
+        <p style="color:#b9bdb7;max-width:38ch">Academy-style prep for aspiring firefighters in Las Vegas. Founded by three local firefighters.</p>
+        <p><a href={`mailto:${site.email}`}>{site.email}</a><br/>
+        {site.phone ? <a href={site.textHref}>Text {site.phone}</a> : <a href="/contact">Message us</a>}</p>
+      </div>
+      <div>
+        <p class="foot-h">Train</p>
+        <ul>
+          <li><a href="/events">Upcoming events</a></li>
+          <li><a href="/shop/monthly-membership">Monthly membership</a></li>
+          <li><a href="/plans">1/6/12 month plans</a></li>
+          <li><a href="/training">1:1 training &amp; study</a></li>
+          <li><a href="/ready">Am I academy-ready?</a></li>
+          <li><a href="/hiring">Southern Nevada hiring guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-h">F.I.T.</p>
+        <ul>
+          <li><a href="/about">Meet the crew</a></li>
+          <li><a href="/gallery">Gallery</a></li>
+          <li><a href="/faq">FAQ</a></li>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href="/policies/enrollment-conduct-safety">Enrollment, conduct &amp; safety</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-h">Shop &amp; account</p>
+        <ul>
+          <li><a href="/shop">Shop</a></li>
+          <li><a href="/cart">Cart</a></li>
+          <li><a href="/account">Account</a></li>
+          <li><a href={site.instagram} rel="noopener" target="_blank">Instagram</a></li>
+          <li><a href={site.tiktok} rel="noopener" target="_blank">TikTok</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-big" aria-hidden="true">Show up ready.</div>
+    <div class="foot-base">
+      <span>© {year} First in Training (F.I.T.) · Las Vegas, NV</span>
+      <span class="pay-row" aria-label="Payment methods accepted"><span>Cash App</span><span>Apple Pay</span><span>Google Pay</span><span>Visa</span><span>Mastercard</span><span>Amex</span><span>Discover</span><span>JCB</span></span>
+    </div>
+  </div>
+</footer>

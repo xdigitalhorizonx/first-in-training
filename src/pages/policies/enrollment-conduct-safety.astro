@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import { policy } from '../../data/policy.js';
+import { sessionInfo } from '../../data/products.js';
+---
+<Base title={policy.title} description="F.I.T.'s enrollment, conduct and safety policy, plus how waivers and sales work." crumbs={[{ name: 'Enrollment, conduct and safety', path: '/policies/enrollment-conduct-safety' }]}>
+  <section class="phero phero--plain">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Policy</span></nav>
+      <p class="eyebrow">Legal disclaimer</p>
+      <h1>{policy.title}</h1>
+    </div>
+  </section>
+  <div class="trim trim--thin"></div>
+  <section class="section bg-paper">
+    <div class="wrap pol">
+      <p class="lede">{policy.intro}</p>
+      {policy.secs.map(([h, ps]) => (<section><h2>{h}</h2>{ps.map((p) => <p>{p}</p>)}</section>))}
+      <section><h2>Waivers and sales</h2><p>{sessionInfo.waiver}</p><p>{sessionInfo.sales}</p></section>
+    </div>
+  </section>
+</Base>
+<style>
+  .pol { max-width: 760px; }
+  .pol h2 { font-size: var(--step-2); margin: var(--s5) 0 var(--s2); }
+  .pol p { margin: 0 0 var(--s2); }
+</style>

@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import { sessionInfo, pastSessions, upcomingSessions, money, dollars } from '../data/products.js';
+import { site } from '../data/site.js';
+const day = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+// Event schema only for real, upcoming dates. Past sessions are not marked up.
+const graph = upcomingSessions.map((s) => ({
+  '@type': 'Event', '@id': `${site.url}/events#${s.id}`, name: `F.I.T. ${s.name}`, startDate: s.start, endDate: s.end,
+  eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  location: { '@type': 'Place', name: s.place, ...(s.address ? { address: s.address } : {}) },
+  organizer: { '@id': site.url + '/#business' }, description: sessionInfo.what,
+  offers: { '@type': 'Offer', price: dollars(sessionInfo.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: `${site.url}/events` },
+}));
+---
+<Base preload="/img/hose-carry-stairs.webp" title="Group sessions and events" description="Two-hour, academy-style group workouts for firefighter candidates in Las Vegas parks. $10 a session, and your first one is free." crumbs={[{ name: 'Events', path: '/events' }]} graph={graph}>
+  <section class="phero phero--split">
+    <div class="phero__img"><img src="/img/hose-carry-stairs.webp" alt="" width="706" height="1000" fetchpriority="high" /></div>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Events</span></nav>
+      <p class="eyebrow">{money(sessionInfo.price)} · {sessionInfo.length} · first one free</p>
+      <h1>Saturday mornings, <span class="leaf">in the heat.</span></h1>
+      <p class="lede">{sessionInfo.what} Outdoors in Las Vegas parks, run by working firefighters.</p>
+    </div>
+  </section>
+  <div class="trim"></div>
+
+  <section class="section bg-concrete grain">
+    <div class="wrap ev">
+      <div class="ev__main">
+        <h2>Upcoming sessions</h2>
+        {upcomingSessions.length ? (
+          <ul class="ev__list">
+            {upcomingSessions.map((s) => (
+              <li class="tag ev__item">
+                <span class="tag__stripe"></span>
+                <div class="ev__date"><b>{day(s.date).split(', ')[1]}</b><span>{day(s.date).split(',')[0]}</span></div>
+                <div class="ev__info"><h3>{s.name}</h3><p>{s.time} · {s.place}</p></div>
+                <form data-add data-id={s.id} data-name={`${s.name} ${day(s.date)}`} data-cents={sessionInfo.price} data-img="/img/group-majestic-park.webp" data-url="/events">
+                  <button class="btn btn--sm" type="submit">Reserve · {money(sessionInfo.price)}</button>
+                  <p class="ev__added" aria-live="polite" data-added></p>
+                </form>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div class="ev__empty">
+            <p class="ev__empty-h">No new dates are posted yet.</p>
+            <p>F.I.T. posts each session a few days ahead. Follow <a href={site.instagram} rel="noopener">@firstintraininglv on Instagram</a> for the next date, or email <a href={`mailto:${site.email}`}>{site.email}</a> and ask to be told.</p>
+          </div>
+        )}
+
+        <h2 class="ev__past-h">Recent sessions</h2>
+        <ul class="ev__past">
+          {pastSessions.map((s) => (
+            <li><span class="mono">{day(s.date)}</span><span>{s.name}</span><span>{s.time} · {s.place}</span><span class="chip chip--line">Ended</span></li>
+          ))}
+        </ul>
+      </div>
+
+      <aside class="ev__side bg-soot">
+        <h2>Before you come</h2>
+        <h3>Bring</h3>
+        <ul>{sessionInfo.bring.map((b) => <li>{b}</li>)}</ul>
+        <h3>Waiver</h3>
+        <p>{sessionInfo.waiver}</p>
+        <h3>First session</h3>
+        <p>{sessionInfo.firstFree} Tick the box at checkout.</p>
+        <p class="ev__fine">{sessionInfo.sales}</p>
+        <a class="btn btn--gold btn--sm" href="/ready">Check your numbers first</a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section bg-paper">
+    <div class="wrap ev-more">
+      <div><p class="eyebrow">Train more, pay less</p><h2>Members get sessions at half price.</h2></div>
+      <div><p class="lede">The $25 monthly membership covers up to 4 group sessions a month at 50% off, plus one EMS, fire prep or mock interview session.</p><a class="btn btn--dark" href="/shop/monthly-membership">See the membership</a></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .ev { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s5); align-items: start; }
+  .ev__list { list-style: none; padding: 0; margin: 0 0 var(--s5); display: grid; gap: var(--s3); }
+  .ev__item { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s3); align-items: center; }
+  .ev__date { display: grid; text-align: center; background: var(--engine); color: #fff; padding: 10px 14px; font-family: var(--f-display); text-transform: uppercase; line-height: 1; }
+  .ev__date b { font-size: 1.6rem; } .ev__date span { font-size: .8rem; letter-spacing: .1em; }
+  .ev__info h3 { margin: 0; } .ev__info p { margin: 4px 0 0; color: var(--steel); }
+  .ev__added { margin: 6px 0 0; font-size: .85rem; }
+  .ev__empty { border: 2px dashed var(--steel); padding: var(--s4); margin-bottom: var(--s5); background: rgba(255,255,255,.55); }
+  .ev__empty-h { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: var(--step-3); margin: 0 0 8px; line-height: 1; }
+  .ev__empty p:last-child { margin: 0; }
+  .ev__past { list-style: none; padding: 0; margin: 0; }
+  .ev__past li .mono { white-space: nowrap; }
+  .ev__past li { display: grid; grid-template-columns: max-content 1fr 1.4fr auto; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--steel); }
+  .ev__past li span:nth-child(2) { color: var(--soot); font-weight: 700; }
+  .ev__side { color: #e9eae6; padding: var(--s4); position: sticky; top: 100px; }
+  .ev__side h2 { color: #fff; margin-top: 0; }
+  .ev__side h3 { color: var(--gold-1); font-size: .8rem; font-family: var(--f-mono); letter-spacing: .1em; margin: var(--s3) 0 6px; }
+  .ev__side ul { margin: 0; padding-left: 18px; } .ev__side p { margin: 0; }
+  .ev__fine { margin-top: var(--s3) !important; font-weight: 700; color: #fff; }
+  .ev__side .btn { margin-top: var(--s3); }
+  .ev-more { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); align-items: center; }
+  @media (max-width: 900px) { .ev, .ev-more { grid-template-columns: 1fr; } .ev__side { position: static; } }
+  @media (max-width: 560px) { .ev__item { grid-template-columns: auto 1fr; } .ev__item form { grid-column: 1 / -1; } .ev__past li { grid-template-columns: 1fr auto; } .ev__past li span:nth-child(3) { grid-column: 1 / -1; } .ev__past li .mono { color: var(--soot); } }
+</style>
+<script>
+  import { bindAdd } from '../scripts/addcart.js';
+  bindAdd();
+</script>

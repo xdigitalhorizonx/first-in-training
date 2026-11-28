@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+import { products, money, dollars } from '../../data/products.js';
+import { site } from '../../data/site.js';
+export function getStaticPaths() { return products.map((p) => ({ params: { slug: p.slug }, props: { p } })); }
+const { p } = Astro.props;
+const url = `${site.url}/shop/${p.slug}`;
+const offers = (p.variants || [{ name: p.name, price: p.price }]).map((v) => ({ '@type': 'Offer', name: v.name, price: dollars(v.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url, seller: { '@id': site.url + '/#business' } }));
+const node = { '@type': 'Service', '@id': url + '#service', name: p.name, description: p.body.join(' '), provider: { '@id': site.url + '/#business' }, areaServed: { '@type': 'City', name: 'Las Vegas' }, image: site.url + p.img, offers: offers.length > 1 ? { '@type': 'AggregateOffer', lowPrice: offers[0].price, highPrice: offers[offers.length - 1].price, priceCurrency: 'USD', offerCount: offers.length, offers } : offers[0] };
+const others = products.filter((x) => x.slug !== p.slug);
+---
+<Base title={`${p.name} | ${money(p.price)}${p.recurring ? '/mo' : p.unit ? '/hr' : '+'}`} description={p.short} crumbs={[{ name: 'Shop', path: '/shop' }, { name: p.name, path: `/shop/${p.slug}` }]} graph={[node]} preload={p.img}>
+  <section class="section bg-concrete grain pdp">
+    <div class="wrap">
+      <nav class="crumbs crumbs--dark" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/shop">Shop</a><span>/</span><span>{p.name}</span></nav>
+      <div class="pdp__in">
+        <figure class="pdp__img"><img src={p.img} srcset={`${p.img.replace('.webp', '-480.webp')} 480w, ${p.img} 706w`} sizes="(max-width: 900px) 92vw, 560px" alt="" width="706" height="1000" fetchpriority="high" /></figure>
+        <div class="pdp__copy">
+          <p class="eyebrow">{p.kicker}</p>
+          <h1>{p.name}</h1>
+          <p class="pdp__price mono"><span data-price>{money(p.price)}</span> <small>{p.recurring ? 'per month, cancel any time' : p.unit ? 'per hour' : ''}</small></p>
+          {p.body.map((t) => <p>{t}</p>)}
+          <ul class="pdp__inc">{p.includes.map((t) => <li>{t}</li>)}</ul>
+          {p.contactFirst && <p class="notice">Talk to the team before you buy, so you can line up a trainer, time and place. <a href="/contact">Get in touch</a>.</p>}
+          <form class="pdp__form" data-add data-id={p.id} data-name={p.name} data-cents={p.price} data-img={p.img} data-url={`/shop/${p.slug}`} data-recurring={p.recurring ? '1' : '0'}>
+            {p.variants && (
+              <div class="field"><label for="v">Plan length</label>
+                <select id="v" data-variant>{p.variants.map((v) => <option value={v.name} data-cents={v.price}>{v.name} · {money(v.price)}</option>)}</select>
+              </div>
+            )}
+            {p.unit && <div class="field pdp__qty"><label for="qty">Hours</label><input id="qty" name="qty" type="number" min="1" max="20" value="1" inputmode="numeric" /></div>}
+            <button class="btn" type="submit">{p.recurring ? 'Add membership to cart' : 'Add to cart'}</button>
+            <p class="pdp__added" aria-live="polite" data-added></p>
+          </form>
+          <p class="notice notice--demo"><b>Demo store.</b> Checkout here takes no payment and books nothing. The live store still takes real orders.</p>
+          {p.parq && <p class="pdp__small">After you buy, F.I.T. asks you to fill out the <a href={p.parq} rel="noopener">PAR-Q health form</a>.</p>}
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section bg-paper">
+    <div class="wrap">
+      <h2>Also from F.I.T.</h2>
+      <div class="pdp__more">{others.map((o) => (<a class="tag pdp__o" href={`/shop/${o.slug}`}><span class="tag__stripe"></span><span class="chip">{o.category}</span><h3>{o.name}</h3><p class="price">{o.variants ? 'From ' : ''}{money(o.price)}{o.recurring ? '/mo' : o.unit ? '/hr' : ''}</p></a>))}</div>
+    </div>
+  </section>
+</Base>
+<style>
+  .crumbs--dark { color: var(--steel); }
+  .pdp__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); align-items: start; }
+  .pdp__img { margin: 0; position: sticky; top: 100px; }
+  .pdp__img img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%); box-shadow: var(--shadow); }
+  .pdp h1 { font-size: var(--step-5); margin: 6px 0 10px; }
+  .pdp__price { font-size: 1.9rem; font-weight: 600; color: var(--engine); margin: 0 0 var(--s3); }
+  .pdp__price small { font-size: .8rem; color: var(--steel); font-family: var(--f-body); font-weight: 400; }
+  .pdp__inc { list-style: none; padding: 0; margin: var(--s3) 0; display: grid; gap: 8px; }
+  .pdp__inc li { padding-left: 28px; position: relative; font-weight: 600; }
+  .pdp__inc li::before { content: ''; position: absolute; left: 0; top: .45em; width: 14px; height: 8px; border-left: 3px solid var(--engine); border-bottom: 3px solid var(--engine); transform: rotate(-45deg); }
+  .pdp__form { display: grid; gap: var(--s2); margin: var(--s4) 0 var(--s3); max-width: 420px; }
+  .pdp__form .btn { justify-self: start; }
+  .pdp__qty input { max-width: 120px; }
+  .pdp__added { margin: 0; font-weight: 600; min-height: 1.4em; }
+  .pdp__small { font-size: .9rem; color: var(--steel); }
+  .pdp .notice { margin: var(--s2) 0; }
+  .pdp__more { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s3); }
+  .pdp__o { text-decoration: none; color: inherit; display: grid; gap: 6px; }
+  .pdp__o h3 { margin: 0; } .pdp__o p { margin: 0; } .pdp__o .chip { justify-self: start; }
+  @media (max-width: 900px) { .pdp__in { grid-template-columns: 1fr; gap: var(--s4); } .pdp__img { position: static; } .pdp__img img { aspect-ratio: 3 / 2; } }
+</style>
+<script>
+  import { bindAdd } from '../../scripts/addcart.js';
+  bindAdd();
+</script>

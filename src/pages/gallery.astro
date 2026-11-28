@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+const pics = [
+  ['founders-majestic-park', 'F.I.T. coaches under the Majestic Park arch'], ['group-majestic-park', 'A F.I.T. group at Majestic Park'],
+  ['turnout-kettlebell', 'Kettlebell work in full turnout gear'], ['hose-roll-drill', 'Hose handling in a weight vest'],
+  ['ground-drill', 'Ground drills'], ['hose-carry-stairs', 'Hose carry up the stairs'], ['stair-run', 'Stair runs'],
+  ['farmer-carry', 'Farmer carries'], ['coach-briefing', 'A coach briefing the group'], ['stair-rail', 'Stair climbs'],
+  ['pushup', 'Push-ups'], ['coach-grey', 'A F.I.T. coach at a session'],
+];
+---
+<Base title="Gallery: real F.I.T. sessions" description="Photos from F.I.T. group sessions in Las Vegas parks: hose drills, stair climbs, carries and turnout-gear workouts." crumbs={[{ name: 'Gallery', path: '/gallery' }]}>
+  <section class="phero phero--plain">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Gallery</span></nav>
+      <p class="eyebrow">No stock, no studio</p>
+      <h1>This is <span class="leaf">the work.</span></h1>
+    </div>
+  </section>
+  <div class="trim trim--thin"></div>
+  <section class="section bg-soot">
+    <div class="wrap"><ul class="gl">{pics.map(([f, a], i) => <li><img src={`/img/${f}-480.webp`} srcset={`/img/${f}-480.webp 480w, /img/${f}.webp 706w`} sizes="(max-width: 600px) 50vw, 33vw" alt={a} width="480" height="704" loading={i < 3 ? 'eager' : 'lazy'} /></li>)}</ul></div>
+  </section>
+</Base>
+<style>
+  .gl { list-style: none; padding: 0; margin: 0; columns: 3 260px; column-gap: var(--s3); }
+  .gl li { break-inside: avoid; margin-bottom: var(--s3); }
+  .gl img { width: 100%; height: auto; }
+</style>

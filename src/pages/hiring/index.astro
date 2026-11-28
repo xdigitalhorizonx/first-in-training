@@ -1,0 +1,93 @@
+---
+import Base from '../../layouts/Base.astro';
+import { depts, cpatLocal, verified } from '../../data/hiring.js';
+const when = new Date(verified + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const faq = [
+  ['Which Las Vegas-area fire departments require the CPAT?', 'Henderson and North Las Vegas ask for a CPAT. Las Vegas Fire & Rescue uses its own physical assessment, and Clark County uses its Candidate Ability Test (CAT).'],
+  ['When do Las Vegas Fire & Rescue and Clark County Fire hire?', 'Both recruit about once a year. LVFR\'s last window was 14 April to 17 May 2026. Clark County\'s was 1 to 30 September 2026. Neither has announced its next dates yet, so check each department\'s page.'],
+  ['Where can I take the CPAT in Las Vegas?', 'CSN\'s Division of Workforce runs a licensed CPAT at LVFR Fire Station 6. It costs $150, and the next date CSN listed is 15 December 2026.'],
+  ['Do I need my EMT to become a firefighter in Las Vegas?', 'Not to apply to LVFR or Clark County, but both value it. LVFR lists EMT and AEMT as desirable. Clark County requires AEMT by the end of your rookie year.'],
+];
+const graph = [{ '@type': 'FAQPage', '@id': 'https://www.firstintraininglv.com/hiring#faq', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
+---
+<Base title="Southern Nevada firefighter hiring guide" description="Which written test, physical test and EMT rules each Las Vegas-area fire department uses, when they hire, and where to take the CPAT. Checked against each department's own pages." crumbs={[{ name: 'Hiring guide', path: '/hiring' }]} graph={graph}>
+  <section class="phero phero--plain">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Hiring guide</span></nav>
+      <p class="eyebrow">Last checked {when}</p>
+      <h1>There's no one <span class="leaf">Vegas test.</span></h1>
+      <p class="lede">Every department in the valley runs its own process. Here's what each one asks for, in plain words, so you train for the right test.</p>
+    </div>
+  </section>
+  <div class="trim trim--thin"></div>
+
+  <section class="section bg-concrete grain">
+    <div class="wrap">
+      <div class="hg-grid">
+        {depts.map((d) => (
+          <a class="tag hg-card rv" href={`/hiring/${d.slug}`}>
+            <span class="tag__stripe"></span>
+            <span class="chip">{d.short}</span>
+            <h2 class="hg-name">{d.name}</h2>
+            <dl class="hg-dl">
+              <div><dt>Written</dt><dd>{d.written.split('.')[0]}.</dd></div>
+              <div><dt>Physical</dt><dd>{d.cpat ? 'CPAT required' : d.short === 'LVFR' ? 'LVFR physical assessment, not CPAT' : 'Candidate Ability Test, not CPAT'}</dd></div>
+              <div><dt>Hires</dt><dd>{d.cadence ? `Once a year, ${d.cadence.toLowerCase() === 'spring' ? 'in spring' : 'in ' + d.cadence}` : 'Not announced. Check the department.'}</dd></div>
+            </dl>
+            <span class="link-arrow">Full breakdown <span aria-hidden="true">→</span></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-soot">
+    <div class="wrap hg-cpat">
+      <div>
+        <p class="eyebrow">For Henderson &amp; North Las Vegas</p>
+        <h2>Taking the CPAT in Las Vegas</h2>
+        <p class="lede">{cpatLocal.where}</p>
+      </div>
+      <ul class="hg-facts">
+        <li><b>Cost</b><span class="mono">{cpatLocal.cost}</span></li>
+        <li><b>Next date</b><span>{cpatLocal.next}</span></li>
+        <li><b>Know before you go</b><span>{cpatLocal.notes}</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section bg-paper">
+    <div class="wrap">
+      <p class="eyebrow">Quick answers</p>
+      <h2>Hiring questions</h2>
+      <div class="faq" data-faq>{faq.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}</div>
+      <p class="hg-note">Departments change their process. This guide is a summary of what each one published, not an official notice. Always confirm on the department's own page before you apply.</p>
+    </div>
+  </section>
+
+  <section class="section bg-engine grain">
+    <div class="wrap hg-end">
+      <h2>Train for your department's test.</h2>
+      <div class="hg-btns"><a class="btn btn--gold" href="/events">First session free</a><a class="btn btn--ghost" href="/ready">Check my numbers</a></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .hg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
+  .hg-card { text-decoration: none; display: grid; gap: var(--s2); align-content: start; }
+  .hg-card .chip { justify-self: start; }
+  .hg-name { font-size: var(--step-3); margin: 0; }
+  .hg-dl { margin: 0; display: grid; gap: 10px; }
+  .hg-dl div { display: grid; grid-template-columns: 90px 1fr; gap: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .hg-dl dt { font-family: var(--f-mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--steel); padding-top: 3px; }
+  .hg-dl dd { margin: 0; }
+  .hg-cpat { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); align-items: center; }
+  .hg-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .hg-facts li { display: grid; gap: 4px; padding: 16px 18px; background: rgba(255,255,255,.06); border-left: 6px solid var(--trim); }
+  .hg-facts b { font-family: var(--f-mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-1); font-weight: 600; }
+  .hg-note { font-size: .88rem; color: var(--steel); margin-top: var(--s4); }
+  .hg-end { display: flex; flex-wrap: wrap; gap: var(--s4); align-items: center; justify-content: space-between; }
+  .hg-end h2 { margin: 0; max-width: 16ch; }
+  .hg-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 820px) { .hg-grid, .hg-cpat { grid-template-columns: 1fr; } }
+</style>

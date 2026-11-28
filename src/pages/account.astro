@@ -1,0 +1,152 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Your account" description="Sign in to your F.I.T. account to see your membership and orders." path="/account" demo crumbs={[{ name: 'Account', path: '/account' }]}>
+  <section class="phero phero--plain">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Home</a><span>/</span><span>Account</span></div>
+      <h1 data-acct-title>Your account</h1>
+      <p class="lede">Demo accounts live only in this browser. No real sign-in provider is connected yet.</p>
+    </div>
+  </section>
+  <section class="section bg-concrete grain">
+    <div class="wrap">
+      <div data-auth class="auth-grid">
+        <div class="tag">
+          <div class="tabs" role="tablist" aria-label="Sign in or create account">
+            <button role="tab" id="t-in" aria-controls="p-in" aria-selected="true" data-tab="in">Sign in</button>
+            <button role="tab" id="t-up" aria-controls="p-up" aria-selected="false" data-tab="up" tabindex="-1">Create account</button>
+          </div>
+          <form id="p-in" role="tabpanel" aria-labelledby="t-in" data-form="in" class="auth-form" novalidate>
+            <div class="field"><label for="in-email">Email</label><input id="in-email" name="email" type="email" autocomplete="email" required /></div>
+            <div class="field"><label for="in-pw">Password</label><input id="in-pw" name="password" type="password" autocomplete="current-password" required /></div>
+            <p class="msg" role="alert"></p>
+            <button class="btn" type="submit">Sign in</button>
+          </form>
+          <form id="p-up" role="tabpanel" aria-labelledby="t-up" data-form="up" class="auth-form" hidden novalidate>
+            <div class="field"><label for="up-name">Full name</label><input id="up-name" name="name" autocomplete="name" required /></div>
+            <div class="field"><label for="up-email">Email</label><input id="up-email" name="email" type="email" autocomplete="email" required /></div>
+            <div class="field"><label for="up-phone">Phone (optional)</label><input id="up-phone" name="phone" type="tel" autocomplete="tel" /></div>
+            <div class="field"><label for="up-pw">Password</label><input id="up-pw" name="password" type="password" autocomplete="new-password" minlength="8" required /><span class="hint">8 characters or more. Demo only: don't reuse a real password.</span></div>
+            <p class="msg" role="alert"></p>
+            <button class="btn" type="submit">Create demo account</button>
+          </form>
+        </div>
+        <div class="tag bg-nomex why">
+          <h3>What your account holds</h3>
+          <ul class="ticks">
+            <li>Your membership status and renewal date</li>
+            <li>Every program, plan and event you've booked</li>
+            <li>Your contact details, so check-in is quick</li>
+          </ul>
+          <p class="notice notice--demo"><b>Demo:</b> on the live site this would sign you in with a real account. Here it's stored in this browser so you can try the flow.</p>
+        </div>
+      </div>
+
+      <div data-dash hidden>
+        <div class="dash-grid">
+          <div class="tag">
+            <span class="eyebrow">Membership</span>
+            <h3 data-mem-title>No active membership</h3>
+            <p data-mem-body>Your first group session is free. After that, membership is $25 a month.</p>
+            <a class="btn btn--sm" href="/shop/monthly-membership" data-mem-cta>See membership</a>
+          </div>
+          <form class="tag" data-profile>
+            <span class="eyebrow">Profile</span>
+            <div class="field"><label for="pf-name">Name</label><input id="pf-name" name="name" autocomplete="name" /></div>
+            <div class="field" style="margin-top:12px"><label for="pf-phone">Phone</label><input id="pf-phone" name="phone" type="tel" autocomplete="tel" /></div>
+            <p class="mono" style="font-size:.78rem;margin-top:12px" data-pf-email></p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn--sm" type="submit">Save</button><button class="btn btn--sm btn--dark" type="button" data-signout>Sign out</button></div>
+            <p class="msg" role="status" data-pf-msg></p>
+          </form>
+        </div>
+        <div class="tag" style="margin-top:var(--s4)">
+          <span class="eyebrow">Order history</span>
+          <div data-orders></div>
+        </div>
+        <div class="tag" style="margin-top:var(--s4)">
+          <span class="eyebrow">Readiness checks</span>
+          <div data-ready></div>
+        </div>
+        <p style="margin-top:var(--s3)"><button type="button" class="rm-acct" data-delete>Delete this demo account</button></p>
+      </div>
+    </div>
+  </section>
+  <style>
+    .auth-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: var(--s4); }
+    .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+    @media (max-width: 860px) { .auth-grid, .dash-grid { grid-template-columns: 1fr; } }
+    .tabs { display: flex; gap: 0; margin-bottom: var(--s3); border-bottom: 2px solid var(--line); }
+    .tabs button { background: none; border: 0; padding: 12px 18px; font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; text-transform: uppercase; cursor: pointer; color: var(--steel); border-bottom: 4px solid transparent; margin-bottom: -2px; }
+    .tabs button[aria-selected='true'] { color: var(--soot); border-color: var(--engine); }
+    .auth-form { display: grid; gap: var(--s3); }
+    .auth-form .msg, [data-pf-msg] { color: var(--engine); min-height: 1.2em; margin: 0; }
+    .ticks { list-style: none; padding: 0; margin: 0 0 var(--s3); display: grid; gap: 12px; }
+    .ticks li { padding-left: 30px; position: relative; font-weight: 600; }
+    .ticks li::before { content: ''; position: absolute; left: 0; top: .3em; width: 16px; height: 9px; border-left: 3px solid var(--engine); border-bottom: 3px solid var(--engine); transform: rotate(-45deg); }
+    .rm-acct { background: none; border: 0; color: var(--steel); text-decoration: underline; cursor: pointer; }
+    :global(.ord) { border-top: 1px solid var(--line); padding: 16px 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; }
+    :global(.ord h4) { margin: 0; font-size: 1.3rem; }
+    :global(.ord ul) { margin: 4px 0 0; padding-left: 18px; }
+  </style>
+  <script>
+    import { auth, orders, money } from '../scripts/store.js';
+    const authBox = document.querySelector('[data-auth]');
+    const dash = document.querySelector('[data-dash]');
+    const next = new URLSearchParams(location.search).get('next');
+    const safeNext = next && /^\/[a-z0-9\-\/]*$/i.test(next) ? next : null;
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    // Tabs
+    const tabs = [...document.querySelectorAll('[data-tab]')];
+    const show = (which) => tabs.forEach((t) => { const on = t.dataset.tab === which; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; document.getElementById(t.getAttribute('aria-controls')).hidden = !on; });
+    tabs.forEach((t) => {
+      t.addEventListener('click', () => show(t.dataset.tab));
+      t.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const o = tabs.find((x) => x !== t); o.focus(); show(o.dataset.tab); } });
+    });
+    if (location.hash === '#create') show('up');
+
+    document.querySelectorAll('[data-form]').forEach((f) => f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = f.querySelector('.msg'); msg.textContent = '';
+      const data = Object.fromEntries(new FormData(f));
+      try {
+        if (f.dataset.form === 'in') await auth.signIn(data); else await auth.signUp(data);
+        if (safeNext) location.href = safeNext; else paint();
+      } catch (err) { msg.textContent = err.message; }
+    }));
+
+    function paint() {
+      const u = auth.current();
+      authBox.hidden = !!u; dash.hidden = !u;
+      document.querySelector('[data-acct-title]').textContent = u ? `Hey, ${u.name.split(' ')[0]}` : 'Your account';
+      if (!u) return;
+      const pf = document.querySelector('[data-profile]');
+      pf.name.value = u.name; pf.phone.value = u.phone || '';
+      document.querySelector('[data-pf-email]').textContent = u.email;
+      const list = orders.list(u.email);
+      const memOrder = list.find((o) => o.items.some((i) => i.recurring));
+      if (memOrder) {
+        const d = new Date(memOrder.placed); const renew = new Date(d); renew.setMonth(d.getMonth() + 1);
+        document.querySelector('[data-mem-title]').textContent = 'Monthly membership: active (demo)';
+        document.querySelector('[data-mem-body]').textContent = `Started ${d.toLocaleDateString()}. Next renewal ${renew.toLocaleDateString()}. Not charged in this demo.`;
+        document.querySelector('[data-mem-cta]').textContent = 'See upcoming events'; document.querySelector('[data-mem-cta]').href = '/events';
+      }
+      document.querySelector('[data-orders]').innerHTML = list.length ? list.map((o) => `
+        <div class="ord"><div><h4>${esc(o.id)}</h4><span class="mono" style="font-size:.75rem">${new Date(o.placed).toLocaleString()}</span>
+        <ul>${o.items.map((i) => `<li>${i.qty} × ${esc(i.name)}${i.variant ? ' · ' + esc(i.variant) : ''}</li>`).join('')}</ul></div>
+        <div style="text-align:right"><div class="price">${money(o.subtotal - (o.discount || 0))}</div><span class="chip chip--line">${esc(o.status)}</span></div></div>`).join('')
+        : '<p>No orders yet. <a href="/shop">Browse the shop</a>.</p>';
+      let checks = [];
+      try { checks = (JSON.parse(localStorage.getItem('fit.ready.v1') || '{}')[u.email] || []).slice().reverse(); } catch {}
+      document.querySelector('[data-ready]').innerHTML = checks.length ? checks.slice(0, 5).map((c) => `
+        <div class="ord"><div><h4>${esc(c.verdict)}</h4><span class="mono" style="font-size:.75rem">${new Date(c.at).toLocaleString()}</span>
+        <ul>${c.results.map((r) => `<li>${esc(r.label)}: ${esc(r.value)}</li>`).join('')}</ul></div></div>`).join('')
+        : '<p>No checks yet. <a href="/ready">See if you\'re academy-ready</a>.</p>';
+    }
+    document.querySelector('[data-profile]').addEventListener('submit', (e) => { e.preventDefault(); auth.update({ name: e.target.name.value, phone: e.target.phone.value }); document.querySelector('[data-pf-msg]').textContent = 'Saved.'; paint(); });
+    document.querySelector('[data-signout]').addEventListener('click', () => { auth.signOut(); paint(); });
+    document.querySelector('[data-delete]').addEventListener('click', () => { if (confirm('Delete this demo account and its demo orders from this browser?')) { auth.deleteAccount(); paint(); } });
+    paint();
+  </script>
+</Base>
