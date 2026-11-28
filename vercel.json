@@ -1,0 +1,81 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/s/shop",
+      "destination": "/shop",
+      "permanent": true
+    },
+    {
+      "source": "/shop/group-training/:id",
+      "destination": "/events",
+      "permanent": true
+    },
+    {
+      "source": "/product/monthly-subscription/:id",
+      "destination": "/shop/monthly-membership",
+      "permanent": true
+    },
+    {
+      "source": "/product/personal-training-workout-nutritional-plan/:id",
+      "destination": "/shop/personal-workout-nutrition-plan",
+      "permanent": true
+    },
+    {
+      "source": "/product/group-workout-:rest*",
+      "destination": "/events",
+      "permanent": true
+    },
+    {
+      "source": "/product/group-training-:rest*",
+      "destination": "/events",
+      "permanent": true
+    },
+    {
+      "source": "/membership",
+      "destination": "/shop/monthly-membership",
+      "permanent": true
+    },
+    {
+      "source": "/cpat",
+      "destination": "/ready",
+      "permanent": true
+    },
+    {
+      "source": "/product/1-1-personal-training/:id",
+      "destination": "/shop/one-on-one-training",
+      "permanent": true
+    },
+    {
+      "source": "/product/fit-:rest*",
+      "destination": "/shop",
+      "permanent": true
+    },
+    {
+      "source": "/staff",
+      "destination": "/about",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/_astro/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    }
+  ]
+}

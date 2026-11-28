@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import { products, sessionInfo, money } from '../data/products.js';
+const [mem, plan, one] = ['monthly-membership', 'personal-plan', 'one-on-one'].map((id) => products.find((p) => p.id === id));
+const perMonth = (v) => { const m = Number(v.name.match(/\d+/)[0]); return money(Math.round(v.price / m / 100) * 100); };
+---
+<Base title="Plans, membership and pricing" description="F.I.T. pricing: $10 group sessions, a $25 monthly membership, 1, 6 or 12 month workout and nutrition plans, and $50/hour 1:1 training." crumbs={[{ name: 'Plans & membership', path: '/plans' }]}>
+  <section class="phero phero--plain">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Plans & membership</span></nav>
+      <p class="eyebrow">Straight pricing</p>
+      <h1>Pick how hard you <span class="leaf">want to push.</span></h1>
+      <p class="lede">Start free, drop in for {money(sessionInfo.price)}, or join the crew for {money(mem.price)} a month.</p>
+    </div>
+  </section>
+  <div class="trim trim--thin"></div>
+  <section class="section bg-concrete grain">
+    <div class="wrap">
+      <div class="pl">
+        <article class="pl__card rv">
+          <p class="mono pl__k">Drop in</p><h2>Group session</h2>
+          <p class="pl__p"><b>{money(sessionInfo.price)}</b><span>per session</span></p>
+          <ul><li>{sessionInfo.length} academy-style workout</li><li>First session free if you're new</li><li>{sessionInfo.sales}</li></ul>
+          <a class="btn btn--dark" href="/events">See dates</a>
+        </article>
+        <article class="pl__card pl__card--hot rv">
+          <span class="pl__flag mono">Best value</span>
+          <p class="mono pl__k">{mem.kicker}</p><h2>{mem.name}</h2>
+          <p class="pl__p"><b>{money(mem.price)}</b><span>per month</span></p>
+          <ul>{mem.includes.map((t) => <li>{t}</li>)}<li>Cancel any time</li></ul>
+          <a class="btn btn--gold" href={`/shop/${mem.slug}`}>Join for {money(mem.price)}/mo</a>
+        </article>
+        <article class="pl__card rv">
+          <p class="mono pl__k">{one.kicker}</p><h2>{one.name}</h2>
+          <p class="pl__p"><b>{money(one.price)}</b><span>per hour</span></p>
+          <ul>{one.includes.map((t) => <li>{t}</li>)}</ul>
+          <a class="btn btn--dark" href={`/shop/${one.slug}`}>Book 1:1</a>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="section bg-paper">
+    <div class="wrap">
+      <div class="pp__head"><div><p class="eyebrow">{plan.kicker}</p><h2>{plan.name}</h2></div><p class="lede">{plan.short}</p></div>
+      <div class="pp">
+        {plan.variants.map((v, i) => (
+          <a class={`tag pp__v rv ${i === 2 ? 'pp__v--long' : ''}`} href={`/shop/${plan.slug}`}>
+            <span class="tag__stripe"></span>
+            <h3>{v.name}</h3>
+            <p class="price">{money(v.price)}</p>
+            <p class="mono pp__pm">{i ? `about ${perMonth(v)} a month` : 'one month'}</p>
+          </a>
+        ))}
+      </div>
+      <p class="notice pp__note">Talk to the team before you buy a plan or 1:1 time, and fill out the PAR-Q health form after you buy. <a href="/contact">Get in touch</a>.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .pl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); align-items: stretch; }
+  .pl__card { position: relative; background: #fff; padding: var(--s4); box-shadow: var(--shadow); display: flex; flex-direction: column; border-top: 8px solid var(--soot); }
+  .pl__card--hot { background: linear-gradient(165deg, var(--soot), #2a2f36); color: #eceee9; border-top-color: var(--trim); transform: translateY(-12px); }
+  .pl__card--hot h2 { color: #fff; }
+  .pl__flag { position: absolute; top: -8px; right: var(--s3); background: var(--trim); color: var(--soot); font-size: .66rem; padding: 6px 10px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; }
+  .pl__k { font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--engine); margin: 0; }
+  .pl__card--hot .pl__k { color: var(--trim); }
+  .pl__card h2 { font-size: var(--step-3); margin: 6px 0; }
+  .pl__p { display: flex; align-items: baseline; gap: 8px; margin: 0 0 var(--s3); }
+  .pl__p b { font-family: var(--f-display); font-size: 3.4rem; line-height: 1; }
+  .pl__p span { color: var(--steel); }
+  .pl__card--hot .pl__p span { color: #b9bdb7; }
+  .pl__card ul { margin: 0 0 var(--s4); padding-left: 18px; display: grid; gap: 6px; }
+  .pl__card .btn { margin-top: auto; align-self: flex-start; }
+  .pp__head { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); align-items: end; margin-bottom: var(--s4); }
+  .pp__head h2 { margin: 0; }
+  .pp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
+  .pp__v { text-decoration: none; color: inherit; display: grid; gap: 4px; }
+  .pp__v:hover { transform: translateY(-4px); }
+  .pp__v h3, .pp__v p { margin: 0; }
+  .pp__v .price { font-size: 2rem; }
+  .pp__pm { font-size: .75rem; color: var(--steel); }
+  .pp__note { margin-top: var(--s4); }
+  @media (max-width: 900px) { .pl, .pp { grid-template-columns: 1fr; } .pl__card--hot { transform: none; } .pp__head { grid-template-columns: 1fr; } }
+</style>

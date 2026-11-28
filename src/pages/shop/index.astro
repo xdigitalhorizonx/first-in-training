@@ -1,0 +1,87 @@
+---
+import Base from '../../layouts/Base.astro';
+import { products, money, sessionInfo, upcomingSessions } from '../../data/products.js';
+const cats = [...new Set(products.map((p) => p.category))];
+const itemList = { '@type': 'ItemList', '@id': 'https://www.firstintraininglv.com/shop#list', itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `https://www.firstintraininglv.com/shop/${p.slug}`, name: p.name })) };
+---
+<Base title="Shop: membership, plans and 1:1 training" description="F.I.T. monthly membership ($25), personal workout and nutrition plans and $50/hour 1:1 training for firefighter candidates in Las Vegas." crumbs={[{ name: 'Shop', path: '/shop' }]} graph={[itemList]}>
+  <section class="phero phero--plain">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Shop</span></nav>
+      <p class="eyebrow">Demo store · nothing is charged</p>
+      <h1>Gear up your <span class="leaf">prep.</span></h1>
+      <p class="lede">Membership, plans and 1:1 time with a firefighter. Group sessions are booked by date on the events page.</p>
+    </div>
+  </section>
+  <div class="trim trim--thin"></div>
+  <section class="section bg-concrete grain">
+    <div class="wrap">
+      <div class="shop-bar">
+        <div class="field shop-search" id="search"><label for="q">Search the shop</label><input id="q" type="search" placeholder="Try membership, nutrition or 1:1" autocomplete="off" data-q /></div>
+        <div class="shop-filters" role="group" aria-label="Filter by category">
+          <button class="chip chip--line is-on" type="button" data-cat="">All</button>
+          {cats.map((c) => <button class="chip chip--line" type="button" data-cat={c}>{c}</button>)}
+        </div>
+      </div>
+      <p class="shop-count mono" aria-live="polite" data-count>{products.length + 1} items</p>
+      <div class="shop-grid" data-grid>
+        <a class="tag shop-card rv" href="/events" data-item data-cat="Group sessions" data-text="group session training workout event saturday park">
+          <span class="tag__stripe"></span>
+          <img src="/img/group-majestic-park-480.webp" alt="F.I.T. group under the Majestic Park arch" width="480" height="704" loading="lazy" />
+          <span class="chip">Group sessions</span>
+          <h2>Group session</h2>
+          <p class="price">{money(sessionInfo.price)} <small>per session</small></p>
+          <p>{upcomingSessions.length ? `${upcomingSessions.length} dates open` : 'No new dates posted yet'}. First one free if you're new.</p>
+          <span class="link-arrow">See dates <span aria-hidden="true">→</span></span>
+        </a>
+        {products.map((p) => (
+          <a class="tag shop-card rv" href={`/shop/${p.slug}`} data-item data-cat={p.category} data-text={`${p.name} ${p.short} ${p.category}`.toLowerCase()}>
+            <span class="tag__stripe"></span>
+            <img src={p.img.replace('.webp', '-480.webp')} alt="" width="480" height="704" loading="lazy" />
+            <span class="chip">{p.category}</span>
+            <h2>{p.name}</h2>
+            <p class="price">{p.variants ? `From ${money(p.price)}` : money(p.price)} <small>{p.recurring ? 'per month' : p.unit ? 'per hour' : ''}</small></p>
+            <p>{p.short}</p>
+            <span class="link-arrow">Details <span aria-hidden="true">→</span></span>
+          </a>
+        ))}
+      </div>
+      <p class="shop-empty" hidden data-empty>Nothing matches that. <button type="button" class="link-arrow" data-reset>Clear the search</button></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .shop-bar { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: end; justify-content: space-between; margin-bottom: var(--s3); }
+  .shop-search { flex: 1 1 320px; max-width: 460px; }
+  .shop-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .shop-filters button { cursor: pointer; }
+  .shop-filters .is-on { background: var(--soot); color: #fff; border-color: var(--soot); }
+  .shop-count { font-size: .75rem; color: var(--steel); margin: 0 0 var(--s3); }
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--s3); }
+  .shop-card { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; }
+  .shop-card:hover { transform: translateY(-4px); }
+  .shop-card img { width: calc(100% + 2 * var(--s4)); margin: calc(-1 * var(--s4)) calc(-1 * var(--s4)) 6px; max-width: none; aspect-ratio: 4 / 3; object-fit: cover; }
+  .shop-card h2 { font-size: var(--step-2); margin: 0; }
+  .shop-card p { margin: 0; }
+  .shop-card .chip { align-self: flex-start; }
+  .shop-card .link-arrow { margin-top: auto; padding-top: 10px; }
+  .shop-card[hidden] { display: none; }
+  .shop-empty button { background: none; border: 0; cursor: pointer; font: inherit; }
+</style>
+<script>
+  const q = document.querySelector<HTMLInputElement>('[data-q]')!;
+  const items = [...document.querySelectorAll<HTMLElement>('[data-item]')];
+  const btns = [...document.querySelectorAll<HTMLButtonElement>('[data-cat]')].filter((b) => b.tagName === 'BUTTON');
+  let cat = '';
+  const run = () => {
+    const t = q.value.trim().toLowerCase();
+    let n = 0;
+    items.forEach((el) => { const ok = (!cat || el.dataset.cat === cat) && (!t || t.split(/\s+/).every((w) => el.dataset.text!.includes(w))); el.hidden = !ok; if (ok) n++; });
+    document.querySelector('[data-count]')!.textContent = `${n} item${n === 1 ? '' : 's'}`;
+    (document.querySelector('[data-empty]') as HTMLElement).hidden = n > 0;
+  };
+  q.addEventListener('input', run);
+  if (location.hash === '#search') q.focus();
+  btns.forEach((b) => b.addEventListener('click', () => { cat = b.dataset.cat || ''; btns.forEach((x) => x.classList.toggle('is-on', x === b)); run(); }));
+  document.querySelector('[data-reset]')?.addEventListener('click', () => { q.value = ''; cat = ''; btns.forEach((x, i) => x.classList.toggle('is-on', i === 0)); run(); q.focus(); });
+</script>

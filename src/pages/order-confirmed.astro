@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Order placed (demo)" description="Your demo order with F.I.T." path="/order-confirmed" demo>
+  <section class="phero phero--plain">
+    <div class="wrap">
+      <span class="eyebrow">Demo order</span>
+      <h1 data-oc-title>Order placed</h1>
+      <p class="lede">This is a demo. No payment was taken and nothing was sent to F.I.T.</p>
+    </div>
+  </section>
+  <section class="section bg-concrete grain">
+    <div class="wrap" style="max-width:760px">
+      <div class="tag" data-oc>
+        <p>No recent demo order in this browser. <a href="/shop">Go to the shop</a>.</p>
+      </div>
+    </div>
+  </section>
+  <script>
+    import { orders, auth, money } from '../scripts/store.js';
+    const o = orders.last();
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    if (o) {
+      document.querySelector('[data-oc-title]').textContent = 'Order ' + o.id;
+      const total = o.subtotal - (o.discount || 0);
+      document.querySelector('[data-oc]').innerHTML = `
+        <h3>Thanks, ${esc(o.name.split(' ')[0])}</h3>
+        <p>On the live site you'd get a confirmation email at <b>${esc(o.contact.email)}</b>, and F.I.T. would confirm your enrollment before your first session.</p>
+        ${o.items.map((i) => `<div class="co-line" style="display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0"><span>${i.qty} × ${esc(i.name)}${i.variant ? ' · ' + esc(i.variant) : ''}</span><span class="price">${money(i.price * i.qty)}</span></div>`).join('')}
+        ${o.discount ? `<div style="display:flex;justify-content:space-between;padding:10px 0"><span>First session free</span><span class="price">−${money(o.discount)}</span></div>` : ''}
+        <div style="display:flex;justify-content:space-between;padding:12px 0;font-weight:800"><span>Total (not charged)</span><span class="price">${money(total)}</span></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">${auth.current() ? '<a class="btn" href="/account">View order history</a>' : '<a class="btn" href="/account">Create a demo account</a>'}<a class="btn btn--ghost" href="/events">Upcoming events</a></div>`;
+    }
+  </script>
+</Base>
