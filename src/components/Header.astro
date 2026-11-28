@@ -14,8 +14,7 @@ const cur = (h) => (path === h || path.startsWith(h + '/') ? 'page' : undefined)
 <header class="site-header">
   <div class="site-header__in">
     <a class="brand" href="/" aria-label="F.I.T. First in Training, home">
-      <img class="brand__mark" src="/img/fit-badge-160.webp" alt="" width="44" height="44" />
-      <span class="brand__word">F.I.T.<small>FIRST IN TRAINING · LV</small></span>
+      <img class="brand__logo" src="/img/fit-logo.svg" alt="" width="124" height="50" />
     </a>
     <nav class="nav" id="site-nav" data-nav aria-label="Main">
       {links.map((l) => <a href={l.href} aria-current={cur(l.href)}>{l.label}</a>)}

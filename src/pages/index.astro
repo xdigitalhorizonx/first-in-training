@@ -135,6 +135,19 @@ const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     </div>
   </section>
 
+  <!-- GOAL -->
+  <section class="section bg-soot goal">
+    <div class="wrap goal__in">
+      <figure class="goal__ph rv"><img src="/img/lvfr-paramedic-600.webp" srcset="/img/lvfr-paramedic-600.webp 600w, /img/lvfr-paramedic.webp 917w" sizes="(max-width: 760px) 92vw, 420px" alt="A Las Vegas Fire &amp; Rescue paramedic in turnout gear and an HR44 helmet, standing in front of a fire engine" width="917" height="1464" loading="lazy" /></figure>
+      <div class="goal__copy">
+        <p class="eyebrow">The goal</p>
+        <h2>Earn the helmet.</h2>
+        <p class="lede">Every session at F.I.T. points at one day: your first shift on a Las Vegas valley crew. We train you for the test, the academy and the job after it.</p>
+        <a class="btn" href="/events">Start with a free session</a>
+      </div>
+    </div>
+  </section>
+
   <!-- READY -->
   <section class="section bg-concrete ready">
     <div class="wrap ready__in">
@@ -191,6 +204,12 @@ const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 </Base>
 
 <style>
+  .goal__in { display: grid; grid-template-columns: minmax(0, 420px) 1fr; gap: var(--s6); align-items: center; }
+  .goal__ph { margin: 0; clip-path: polygon(0 0, 100% 0, 100% 92%, 88% 100%, 0 100%); }
+  .goal__ph img { display: block; width: 100%; height: auto; }
+  .goal h2 { font-size: var(--step-4); }
+  @media (max-width: 760px) { .goal__in { grid-template-columns: 1fr; gap: var(--s4); } .goal__ph { max-width: 420px; } }
+
   .hero { padding-block: clamp(40px, 6vw, 88px) clamp(56px, 7vw, 110px); overflow: hidden; }
   .hero__in { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
   .hero__h { font-size: clamp(3.1rem, 1.6rem + 5.4vw, 7rem); max-width: 11ch; }
