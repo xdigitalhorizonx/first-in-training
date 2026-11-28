@@ -11,7 +11,8 @@ const faq = [
 const graph = [{ '@type': 'FAQPage', '@id': 'https://www.firstintraininglv.com/hiring#faq', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
 ---
 <Base title="Southern Nevada firefighter hiring guide" description="Which written test, physical test and EMT rules each Las Vegas-area fire department uses, when they hire, and where to take the CPAT. Checked against each department's own pages." crumbs={[{ name: 'Hiring guide', path: '/hiring' }]} graph={graph}>
-  <section class="phero phero--plain">
+  <section class="phero phero--split">
+    <div class="phero__img"><img src="/img/turnout-kettlebell.webp" alt="" width="706" height="1074" fetchpriority="high" style="object-position: 50% 40%" /></div>
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Hiring guide</span></nav>
       <p class="eyebrow">Last checked {when}</p>

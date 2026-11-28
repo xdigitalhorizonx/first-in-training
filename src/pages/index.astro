@@ -548,7 +548,7 @@ const events = ['Hex-bar deadlift', 'Power throw', 'Hand-release push-ups', 'Spr
   .wl__ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 60%, rgba(17,16,15,.5)), linear-gradient(0deg, rgba(17,16,15,.4), transparent 30%); }
   .wl__copy { align-self: center; padding: var(--section) var(--gutter) var(--section) clamp(16px, 3vw, 48px); max-width: 640px; }
   .wl h2 { color: #fff; font-size: clamp(3rem, 1.8rem + 4.6vw, 6.4rem); line-height: .86; }
-  .wl__steps { list-style: none; margin: var(--s4) 0 var(--s5); padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid rgba(255,255,255,.16); }
+  .wl__steps { list-style: none; margin: var(--s4) 0 var(--s5); padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid rgba(255,255,255,.16); }
   .wl__steps li { display: grid; gap: 4px; padding: var(--s2) var(--s2) 0 0; position: relative; }
   .wl__steps li + li { padding-left: var(--s2); border-left: 1px solid rgba(255,255,255,.12); }
   .wl__steps b { font-family: var(--f-display); font-style: italic; font-weight: 880; font-stretch: 115%; text-transform: uppercase; color: #fff; font-size: 1.05rem; }
@@ -631,8 +631,10 @@ const events = ['Hex-bar deadlift', 'Power throw', 'Hand-release push-ups', 'Spr
     .dt__head { margin-bottom: var(--s4); }
     .dt__board { display: none; }
     .dt__cards { display: grid; }
-    .ss__card { width: min(74vw, 320px); }
-    .ss__intro { width: min(84vw, 340px); padding-right: var(--s2); justify-content: flex-start; }
+    /* phone: intro sits above the cards and stays put while the photos swipe under it */
+    .ss__track { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; row-gap: var(--s4); column-gap: var(--s3); }
+    .ss__intro { grid-row: 1; grid-column: 1 / span 6; position: sticky; left: var(--gutter); justify-self: start; width: calc(100vw - 2 * var(--gutter)); padding: 0; justify-content: flex-start; scroll-snap-align: none; }
+    .ss__card { grid-row: 2; width: min(80vw, 320px); }
     .ss__intro-p { font-size: .98rem; margin-bottom: var(--s3); }
     .fn .hx__cta { grid-template-columns: 1fr; max-width: none; }
     .pg__grid { grid-template-columns: 1fr; }

@@ -16,7 +16,7 @@ const tracks = [
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Training</span></nav>
       <p class="eyebrow">Strength · endurance · knowledge · confidence</p>
-      <h1>Four ways to get <span class="leaf">academy&#8209;fit.</span></h1>
+      <h1>Four ways to get <span class="leaf">academy fit.</span></h1>
       <p class="lede">Fire-academy-style workouts, study support and interview preparation, from three local firefighters.</p>
     </div>
   </section>
@@ -39,8 +39,8 @@ const tracks = [
   </section>
   <section class="section bg-soot">
     <div class="wrap tr-test">
-      <div><p class="eyebrow">Train for the right test</p><h2>LVFR, Clark County, Henderson and North Las Vegas each test differently.</h2></div>
-      <div><p class="lede">See what each department asks for, then check your numbers against LVFR's published standards.</p><div class="tr-test__cta"><a class="btn btn--gold" href="/ready">Am I academy-ready?</a><a class="btn btn--ghost" href="/hiring">Hiring guide</a></div></div>
+      <div><p class="eyebrow">Train for the right test</p><h2>Four departments. <span class="leaf">Four different tests.</span></h2></div>
+      <div><p class="lede">LVFR, Clark County, Henderson and North Las Vegas each run their own hiring test. See what each one asks for, then check your numbers against LVFR's published standards.</p><div class="tr-test__cta"><a class="btn btn--gold" href="/ready">Am I academy-ready?</a><a class="btn btn--ghost" href="/hiring">Hiring guide</a></div></div>
     </div>
   </section>
 </Base>
@@ -57,8 +57,9 @@ const tracks = [
   .tr__copy h2 { margin: 10px 0; }
   .tr__facts { list-style: none; padding: 0; margin: var(--s3) 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .tr__facts li { font-size: .78rem; padding: 6px 10px; background: var(--soot); color: #fff; }
-  .tr-test { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); align-items: center; color: var(--on-dark); }
-  .tr-test h2 { color: #fff; margin: 0; }
+  .tr-test { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: var(--s5); align-items: center; color: var(--on-dark); }
+  .tr-test > div { container-type: inline-size; min-width: 0; }
+  .tr-test h2 { color: #fff; margin: 0; font-size: min(var(--step-4), 8.8cqi); }
   .tr-test__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--s3); }
   @media (max-width: 860px) { .tr__row, .tr-test { grid-template-columns: 1fr; gap: var(--s3); } .tr__row--flip { grid-template-columns: 1fr; } .tr__row--flip .tr__img { order: 0; } .tr__n { left: 8px; } }
 </style>

@@ -5,10 +5,11 @@ const cats = [...new Set(products.map((p) => p.category))];
 const itemList = { '@type': 'ItemList', '@id': 'https://www.firstintraininglv.com/shop#list', itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `https://www.firstintraininglv.com/shop/${p.slug}`, name: p.name })) };
 ---
 <Base title="Shop: membership, plans and 1:1 training" description="F.I.T. monthly membership ($25), personal workout and nutrition plans and $50/hour 1:1 training for firefighter candidates in Las Vegas." crumbs={[{ name: 'Shop', path: '/shop' }]} graph={[itemList]}>
-  <section class="phero phero--plain">
+  <section class="phero phero--split">
+    <div class="phero__img"><img src="/img/hose-roll-drill.webp" alt="" width="706" height="1074" fetchpriority="high" style="object-position: 50% 40%" /></div>
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Shop</span></nav>
-      <p class="eyebrow">Demo store · nothing is charged</p>
+      <p class="eyebrow">Membership · plans · 1:1</p>
       <h1>Gear up your <span class="leaf">prep.</span></h1>
       <p class="lede">Membership, plans and 1:1 time with a firefighter. Group sessions are booked by date on the events page.</p>
     </div>

@@ -5,7 +5,8 @@ const [mem, plan, one] = ['monthly-membership', 'personal-plan', 'one-on-one'].m
 const perMonth = (v) => { const m = Number(v.name.match(/\d+/)[0]); return money(Math.round(v.price / m / 100) * 100); };
 ---
 <Base title="Plans, membership and pricing" description="F.I.T. pricing: $10 group sessions, a $25 monthly membership, 1, 6 or 12 month workout and nutrition plans, and $50/hour 1:1 training." crumbs={[{ name: 'Plans & membership', path: '/plans' }]}>
-  <section class="phero phero--plain">
+  <section class="phero phero--split">
+    <div class="phero__img"><img src="/img/stair-rail.webp" alt="" width="706" height="1074" fetchpriority="high" style="object-position: 50% 40%" /></div>
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Plans & membership</span></nav>
       <p class="eyebrow">Straight pricing</p>
