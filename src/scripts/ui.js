@@ -27,42 +27,76 @@ export function initUI() {
     if (d.open) d.parentElement.querySelectorAll('details[open]').forEach((o) => o !== d && (o.open = false));
   }));
 
-  nightShift();
+  // Floating message button: step aside over the hero (pages opt in with [data-fab-hide]), the final CTA and the footer
+  const fab = document.querySelector('.fab');
+  const hideOver = document.querySelectorAll('[data-fab-hide], .site-footer');
+  if (fab && hideOver.length && 'IntersectionObserver' in window) {
+    const over = new Set();
+    const fio = new IntersectionObserver((es) => {
+      es.forEach((e) => (e.isIntersecting ? over.add(e.target) : over.delete(e.target)));
+      document.body.classList.toggle('fab-off', over.size > 0);
+    }, { threshold: 0 });
+    hideOver.forEach((el) => fio.observe(el));
+  }
+  // On phones it also tucks away while you scroll down to read, and comes back when you scroll up
+  if (fab) {
+    const small = matchMedia('(max-width: 767px)');
+    let lastY = scrollY, ticking = false;
+    addEventListener('scroll', () => {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(() => {
+        const y = scrollY, d = y - lastY;
+        if (Math.abs(d) > 6) { document.body.classList.toggle('fab-tuck', small.matches && d > 0 && y > 200); lastY = y; }
+        ticking = false;
+      });
+    }, { passive: true });
+  }
+
+  drill();
 }
 
-/* Easter egg: firehouses switch to red lights at night so crews keep their night vision.
-   Type "tones" (or the Konami code) to drop the tones and switch the whole site to night shift. */
-function nightShift() {
+/* Easter egg: "Drop and give me 20."
+   LVFR's hiring test asks for 20 hand-release push-ups (the academy wants 30). Type "pushup", enter the
+   Konami code, or press the footer's "Drop and give me 20" and the whole site knocks out 20 reps with you. */
+function drill() {
   const seq = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-  let k = 0, typed = '';
-  const bar = document.querySelector('.tones');
-  const toggle = (on) => {
-    document.documentElement.classList.toggle('nightshift', on);
-    bar?.classList.toggle('show', on);
-    try { sessionStorage.setItem('fit.night', on ? '1' : ''); } catch {}
-    if (on) tones();
+  const hud = document.querySelector('[data-drill]');
+  if (!hud) return;
+  const n = hud.querySelector('[data-drill-n]');
+  const bar = hud.querySelector('[data-drill-bar]');
+  const msg = hud.querySelector('[data-drill-msg]');
+  const root = document.documentElement;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let k = 0, typed = '', timer = 0;
+  const stop = () => { clearInterval(timer); root.classList.remove('drill'); hud.classList.remove('show'); };
+  const start = () => {
+    stop();
+    let rep = 0;
+    n.textContent = '0'; bar.style.transform = 'scaleX(0)';
+    msg.textContent = 'Drop and give me 20. Chest to the deck, hands off every rep.';
+    void root.offsetWidth;
+    hud.classList.add('show');
+    if (!reduced) root.classList.add('drill');
+    timer = setInterval(() => {
+      rep += 1;
+      n.textContent = String(rep);
+      bar.style.transform = `scaleX(${rep / 20})`;
+      if (rep >= 20) {
+        clearInterval(timer);
+        root.classList.remove('drill');
+        msg.textContent = 'That is LVFR\'s hiring standard. The academy wants 30 on day one.';
+      }
+    }, reduced ? 90 : 620);
   };
-  try { if (sessionStorage.getItem('fit.night')) { document.documentElement.classList.add('nightshift'); bar?.classList.add('show'); } } catch {}
-  document.querySelector('[data-tones-off]')?.addEventListener('click', () => toggle(false));
+  hud.querySelector('[data-drill-off]')?.addEventListener('click', stop);
+  document.querySelectorAll('[data-drill-go]').forEach((b) => b.addEventListener('click', start));
   document.addEventListener('keydown', (e) => {
     const t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if (e.key === 'Escape') stop();
     k = e.key === seq[k] ? k + 1 : (e.key === seq[0] ? 1 : 0);
-    typed = (typed + (e.key.length === 1 ? e.key.toLowerCase() : '')).slice(-5);
-    if (k === seq.length || typed === 'tones') { k = 0; typed = ''; toggle(!document.documentElement.classList.contains('nightshift')); }
+    typed = (typed + (e.key.length === 1 ? e.key.toLowerCase() : '')).slice(-6);
+    if (k === seq.length || typed === 'pushup') { k = 0; typed = ''; start(); }
   });
-  console.log('%c🚒 F.I.T. dispatch %c Crews on night shift work under red light. Type "tones" anywhere on the site.', 'background:#9e1b1f;color:#fff;padding:4px 8px;font-weight:700', 'color:#9e1b1f');
-}
-
-function tones() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const g = ctx.createGain(); g.gain.value = 0.04; g.connect(ctx.destination);
-    [[853, 0, 0.9], [960, 0.9, 1.8]].forEach(([f, a, b]) => {
-      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.connect(g);
-      o.start(ctx.currentTime + a); o.stop(ctx.currentTime + b);
-    });
-    setTimeout(() => ctx.close(), 2200);
-  } catch {}
+  console.log('%cF.I.T. field note %c LVFR wants 20 hand-release push-ups. Type "pushup" anywhere on the site and knock them out with us.', 'background:#2f3a2a;color:#ff6a13;padding:4px 8px;font-weight:700', 'color:#2f3a2a');
 }
