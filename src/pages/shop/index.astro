@@ -5,10 +5,11 @@ const cats = [...new Set(products.map((p) => p.category))];
 const itemList = { '@type': 'ItemList', '@id': 'https://www.firstintraininglv.com/shop#list', itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `https://www.firstintraininglv.com/shop/${p.slug}`, name: p.name })) };
 ---
 <Base title="Shop: membership, plans and 1:1 training" description="F.I.T. monthly membership ($25), personal workout and nutrition plans and $50/hour 1:1 training for firefighter candidates in Las Vegas." crumbs={[{ name: 'Shop', path: '/shop' }]} graph={[itemList]}>
-  <section class="phero phero--plain">
+  <section class="phero phero--split">
+    <div class="phero__img"><img src="/img/hose-roll-drill.webp" alt="" width="706" height="1074" fetchpriority="high" style="object-position: 50% 40%" /></div>
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Shop</span></nav>
-      <p class="eyebrow">Demo store · nothing is charged</p>
+      <p class="eyebrow">Membership · plans · 1:1</p>
       <h1>Gear up your <span class="leaf">prep.</span></h1>
       <p class="lede">Membership, plans and 1:1 time with a firefighter. Group sessions are booked by date on the events page.</p>
     </div>
@@ -27,7 +28,7 @@ const itemList = { '@type': 'ItemList', '@id': 'https://www.firstintraininglv.co
       <div class="shop-grid" data-grid>
         <a class="tag shop-card rv" href="/events" data-item data-cat="Group sessions" data-text="group session training workout event saturday park">
           <span class="tag__stripe"></span>
-          <img src="/img/group-majestic-park-480.webp" alt="F.I.T. group under the Majestic Park arch" width="480" height="704" loading="lazy" />
+          <img src="/img/stair-run-480.webp" alt="Two candidates running up the outdoor stairs above the ballfields at a F.I.T. session" width="480" height="730" loading="lazy" />
           <span class="chip">Group sessions</span>
           <h2>Group session</h2>
           <p class="price">{money(sessionInfo.price)} <small>per session</small></p>
@@ -54,14 +55,14 @@ const itemList = { '@type': 'ItemList', '@id': 'https://www.firstintraininglv.co
   .shop-bar { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: end; justify-content: space-between; margin-bottom: var(--s3); }
   .shop-search { flex: 1 1 320px; max-width: 460px; }
   .shop-filters { display: flex; flex-wrap: wrap; gap: 8px; }
-  .shop-filters button { cursor: pointer; }
+  .shop-filters button { cursor: pointer; min-height: 44px; }
   .shop-filters .is-on { background: var(--soot); color: #fff; border-color: var(--soot); }
   .shop-count { font-size: .75rem; color: var(--steel); margin: 0 0 var(--s3); }
   .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--s3); }
-  .shop-card { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; }
+  .shop-card { container-type: inline-size; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; }
   .shop-card:hover { transform: translateY(-4px); }
   .shop-card img { width: calc(100% + 2 * var(--s4)); margin: calc(-1 * var(--s4)) calc(-1 * var(--s4)) 6px; max-width: none; aspect-ratio: 4 / 3; object-fit: cover; }
-  .shop-card h2 { font-size: var(--step-2); margin: 0; }
+  .shop-card h2 { font-size: min(var(--step-2), 11cqi); margin: 0; }
   .shop-card p { margin: 0; }
   .shop-card .chip { align-self: flex-start; }
   .shop-card .link-arrow { margin-top: auto; padding-top: 10px; }

@@ -1,0 +1,6 @@
+2026-11-28  Google Fonts: Anybody:ital,wdth,wght@0,50..150,500..900;1,50..150,500..900
+  css: https://fonts.googleapis.com/css2?family=Anybody%3Aital%2Cwdth%2Cwght%400%2C50..150%2C500..900%3B1%2C50..150%2C500..900&display=swap
+  licence: see https://fonts.google.com/specimen/Anybody
+2026-11-28  Google Fonts: Instrument Sans:wght@400..700
+  css: https://fonts.googleapis.com/css2?family=Instrument%20Sans%3Awght%40400..700&display=swap
+  licence: see https://fonts.google.com/specimen/Instrument+Sans

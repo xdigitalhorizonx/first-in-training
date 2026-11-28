@@ -3,331 +3,742 @@ import Base from '../layouts/Base.astro';
 import { products, money, sessionInfo, upcomingSessions } from '../data/products.js';
 import { depts, lvfrStandards } from '../data/hiring.js';
 import { faqFit, faqHiring, faqSchema } from '../data/faq.js';
+
 const faq = [faqFit[0], faqFit[1], faqHiring[0], faqFit[2], faqFit[3]];
-const gallery = [
-  ['turnout-kettlebell', 'Kettlebell work in full turnout gear'],
-  ['hose-roll-drill', 'Hose handling in a weight vest'],
-  ['stair-run', 'Stair runs above the ballfields'],
-  ['hose-carry-stairs', 'Hose carry and vest climbs'],
-  ['ground-drill', 'Ground drills'],
-  ['coach-briefing', 'Briefing before the next round'],
-  ['pushup', 'Push-ups on the pad'],
-  ['farmer-carry', 'Farmer carries'],
-];
 const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const val = (s, v) => (s.unit === 'm:ss' ? fmt(v) : `${v} ${s.unit}`);
+// Bar length = hiring standard as a share of the academy standard (timed events: academy time ÷ hiring time).
+const share = (s) => Math.round((s.better === 'lower' ? s.academy / s.hire : s.hire / s.academy) * 100);
+
+const hero = [
+  { f: 'pushup', alt: 'A candidate holding a push-up on the pavement next to a kettlebell at a F.I.T. session' },
+  { f: 'ground-drill', alt: 'A candidate lying flat on the pavement during a ground drill beside a row of kettlebells' },
+  { f: 'turnout-kettlebell', alt: 'A candidate in full turnout gear swinging a kettlebell overhead at an outdoor F.I.T. session', lcp: true },
+  { f: 'hose-carry-stairs', alt: 'Two candidates on the stairs, one carrying a hose bundle on their shoulder, one in a weight vest' },
+];
+
+const rail = [
+  { f: 'coach-briefing', k: 'Briefing', t: 'Coaches set up the next round', alt: 'A F.I.T. coach in sunglasses briefing candidates in a circle before the next round' },
+  { f: 'stair-run', k: 'Stairs', t: 'Stair runs above the ballfields', alt: 'Two candidates running up a long outdoor staircase above the ballfields' },
+  { f: 'stair-rail', k: 'Step-ups', t: 'Weighted step-ups at the stair rail', alt: 'Candidates doing step-ups at a stair rail with weights while others wait their turn' },
+  { f: 'farmer-carry', k: 'Carries', t: 'Farmer carries across the lot', alt: 'A candidate carrying two heavy jugs across a parking lot while another rests on the ground' },
+  { f: 'hose-roll-drill', k: 'Hose work', t: 'Working a rolled hose in a weight vest', alt: 'A candidate in a weight vest working a rolled fire hose while a coach watches' },
+];
+
+const testRows = {
+  'las-vegas-fire-rescue': { written: 'NTN written exam', physical: 'Its own physical assessment, six events', cpat: 'Not used', hot: true },
+  'clark-county-fire': { written: 'PSA online assessment and video interview', physical: 'Candidate Ability Test (CAT)', cpat: 'Not required' },
+  'henderson-fire': { written: 'NTN written exam', physical: 'CPAT: eight events in 10:20 or less', cpat: 'Required' },
+  'north-las-vegas-fire': { written: 'NTN written exam', physical: 'CPAT, valid for one year', cpat: 'Required' },
+};
+
+const plans = [
+  { k: 'Drop in', name: 'Group session', price: money(sessionInfo.price), per: 'per session', short: 'Two hours of academy-style training on a Saturday morning in a Las Vegas park. Your first one is free.', list: ['2 hours, outdoors', 'Hose, stairs, kettlebells, carries', 'First session free'], href: '/events', cta: 'See dates' },
+  ...products.map((p) => ({
+    k: p.kicker,
+    name: p.name,
+    price: p.variants ? money(p.price) : money(p.price),
+    from: !!p.variants,
+    per: p.recurring ? 'per month' : p.unit ? 'per hour' : 'for 1 month',
+    short: p.short,
+    list: p.includes.slice(0, 3),
+    href: `/shop/${p.slug}`,
+    cta: p.recurring ? 'Join the team' : 'See details',
+    hot: p.id === 'monthly-membership',
+  })),
+];
+
+const crew = [
+  ['nicholas-deluca', 'Nicholas Deluca', '45% 52%'],
+  ['jimi-vargas', 'Jimi Vargas', '38% 52%'],
+  ['phillip-shamburger', 'Phillip Shamburger', '57% 42%'],
+];
+const events = ['Hex-bar deadlift', 'Power throw', 'Hand-release push-ups', 'Sprint-drag-carry', 'Leg tucks', '1.5 mile run'];
 ---
-<Base title="First in Training (F.I.T.) | Firefighter candidate prep in Las Vegas" description="Academy-style group workouts, study and interview prep for aspiring firefighters in Las Vegas, run by three local firefighters. Your first session is free." path="/" graph={[faqSchema('https://www.firstintraininglv.com/#faq', faq)]} preload="/img/turnout-kettlebell.webp">
-  <!-- HERO -->
-  <section class="hero bg-concrete grain">
-    <div class="wrap hero__in">
-      <div class="hero__copy">
-        <p class="eyebrow" data-h>Las Vegas · founded by 3 local firefighters</p>
-        <h1 class="hero__h" data-h>Show up to the academy <span class="red">already</span> <span class="hero__u">a firefighter.</span></h1>
-        <p class="lede" data-h>Academy-style group workouts, study support and interview prep for aspiring firefighters. Train outdoors with people who do the job.</p>
-        <div class="hero__cta" data-h>
-          <a class="btn" href="/events">First session free</a>
-          <a class="btn btn--ghost" href="/ready">Am I academy-ready?</a>
-        </div>
-        <ul class="hero__facts" data-h>
-          <li><b class="mono">{money(sessionInfo.price)}</b><span>group session</span></li>
-          <li><b class="mono">{money(products[0].price)}/mo</b><span>membership</span></li>
-          <li><b class="mono">{money(products[2].price)}/hr</b><span>1:1 training</span></li>
-        </ul>
-      </div>
-      <div class="hero__art" aria-hidden="false">
-        <figure class="hero__big" data-art>
-          <img src="/img/turnout-kettlebell.webp" srcset="/img/turnout-kettlebell-480.webp 480w, /img/turnout-kettlebell.webp 706w" sizes="(max-width: 900px) 70vw, 420px" alt="A candidate in full turnout gear swinging a kettlebell overhead at an outdoor F.I.T. session" width="706" height="1074" fetchpriority="high" />
-        </figure>
-        <figure class="hero__small tag" data-art>
-          <img src="/img/founders-majestic-park-480.webp" alt="F.I.T. coaches standing together under the Majestic Park arch" width="480" height="704" loading="eager" />
-          <figcaption><span class="mono">The crew</span>Run by local firefighters</figcaption>
-        </figure>
-        <div class="hero__stamp" data-art><span>First</span><b>session</b><span>free</span></div>
-      </div>
-    </div>
-  </section>
-  <div class="trim"></div>
+<Base title="First in Training (F.I.T.) | Firefighter candidate prep in Las Vegas" description="Academy-style group workouts, study and interview prep for aspiring firefighters in Las Vegas, run by three local firefighters. Your first session is free." path="/" graph={[faqSchema('https://www.firstintraininglv.com/#faq', faq)]} preload="/img/turnout-kettlebell-hx.webp">
 
-  <!-- WHICH TEST -->
-  <section class="section bg-soot test">
-    <div class="wrap">
-      <div class="test__head">
-        <div>
-          <p class="eyebrow">Know your test</p>
-          <h2>Las Vegas Fire doesn't use the CPAT.</h2>
-        </div>
-        <p class="lede">Every department in the valley runs its own process. Train for the wrong one and you'll find out on test day.</p>
-      </div>
-      <ol class="test__grid">
-        {depts.map((d, i) => (
-          <li class="test__item rv">
-            <span class="test__n mono">0{i + 1}</span>
-            <h3>{d.short}</h3>
-            <p>{d.name}</p>
-            <p class="test__phys">{d.cpat ? 'CPAT required' : d.short === 'LVFR' ? 'Own physical assessment' : 'Candidate Ability Test'}</p>
-            <a class="link-arrow" href={`/hiring/${d.slug}`}>What they test <span aria-hidden="true">→</span></a>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <!-- MONTH -->
-  <section class="section bg-paper month">
-    <div class="wrap month__in">
-      <div class="month__copy">
-        <p class="eyebrow">What you get</p>
-        <h2>A month with F.I.T.</h2>
-        <p class="lede">Guidance, accountability and a crew that shows up with you. Every month there are 3 to 4 group sessions and 1 classroom session.</p>
-        <a class="link-arrow" href="/training">How training works <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="month__board">
-        <div class="month__card rv"><span class="chip">Group</span><h3>Academy-style workouts</h3><p>{sessionInfo.what} Hose, stairs, kettlebells, carries. Saturday mornings in Las Vegas parks.</p><span class="mono month__x">× 3 to 4</span></div>
-        <div class="month__card month__card--class rv"><span class="chip chip--gold">Classroom</span><h3>One classroom session</h3><p>Interview preparation, personal training and fitness, nutrition coaching, fire science and EMS topics.</p><span class="mono month__x">× 1</span></div>
-        <div class="month__card month__card--one rv"><span class="chip chip--line">Any time</span><h3>1:1 when you need it</h3><p>Study sessions, personal training and personalized programs, booked with the trainer you choose.</p><span class="mono month__x">{money(products[2].price)}/hr</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- GALLERY -->
-  <section class="gal bg-engine grain" aria-labelledby="gal-h">
-    <div class="wrap gal__head">
-      <div><p class="eyebrow">Real sessions</p><h2 id="gal-h">This is the work.</h2></div>
-      <p class="lede">Every photo is from a F.I.T. session. No stock, no studio.</p>
-    </div>
-    <div class="gal__track" data-gal tabindex="0" aria-label="Session photos, scroll sideways">
-      {gallery.map(([f, c], i) => (
-        <figure class={`gal__item ${i % 2 ? 'gal__item--low' : ''}`}>
-          <img src={`/img/${f}-480.webp`} alt={c} width="480" height="720" loading="lazy" />
-          <figcaption>{c}</figcaption>
+  <!-- ============ HERO: full-bleed filmstrip of four session photos ============ -->
+  <section class="hx on-dark" aria-labelledby="hx-h">
+    <script is:inline>(function(d){if(matchMedia('(prefers-reduced-motion: no-preference)').matches){d.classList.add('js-intro');setTimeout(function(){d.classList.remove('js-intro')},3200)}})(document.documentElement)</script>
+    <div class="hx__strip">
+      {hero.map((p, i) => (
+        <figure class={`hx__panel hx__panel--${i + 1}`}>
+          <div class="hx__media">
+            {p.lcp
+              ? <img src={`/img/${p.f}-hx.webp`} alt={p.alt} width="706" height="1074" fetchpriority="high" decoding="async" />
+              : <img src={`/img/${p.f}-hx.webp`} alt={p.alt} width="706" height="1074" loading="lazy" fetchpriority="low" decoding="async" />}
+          </div>
         </figure>
       ))}
     </div>
-  </section>
+    <div class="hx__scrim" aria-hidden="true"></div>
 
-  <!-- PROGRAMS -->
-  <section class="section bg-nomex grain progs">
-    <div class="wrap">
-      <div class="progs__head">
-        <div><p class="eyebrow">Ways to train</p><h2>Pick your pace.</h2></div>
-        <a class="link-arrow" href="/shop">See the shop <span aria-hidden="true">→</span></a>
+    <div class="wrap hx__in">
+      <div class="hx__copy">
+        <p class="eyebrow" data-hx>Las Vegas firefighter prep</p>
+        <h1 class="hx__h" id="hx-h" data-split><span class="hx__l">Get academy-ready</span> <span class="hx__l"><em>before</em> the academy.</span></h1>
+        <div class="hx__act">
+          <p class="hx__lede" data-hx>Saturday-morning group workouts, study support and interview prep, coached by three Las Vegas firefighters. Your first session is free.</p>
+          <div class="hx__cta" data-hx>
+            <a class="btn" href="/events">Claim your free session</a>
+            <a class="btn btn--ghost" href="/ready">Am I academy-ready?</a>
+          </div>
+        </div>
       </div>
-      <div class="progs__grid">
-        <article class="tag prog rv">
-          <span class="tag__stripe"></span>
-          <p class="mono prog__k">Drop in</p>
-          <h3>Group session</h3>
-          <p class="price">{money(sessionInfo.price)} <small>per session</small></p>
-          <p>Two hours of academy-style training. Your first one is free.</p>
-          <a class="btn btn--dark btn--sm" href="/events">See dates</a>
-        </article>
-        {products.map((p) => (
-          <article class={`tag prog rv ${p.id === 'monthly-membership' ? 'prog--hot' : ''}`}>
-            <span class="tag__stripe"></span>
-            <p class="mono prog__k">{p.kicker}</p>
-            <h3>{p.name}</h3>
-            <p class="price">{p.variants ? `From ${money(p.price)}` : money(p.price)} <small>{p.recurring ? 'per month' : p.unit ? 'per hour' : ''}</small></p>
-            <p>{p.short}</p>
-            <a class={`btn btn--sm ${p.id === 'monthly-membership' ? '' : 'btn--dark'}`} href={`/shop/${p.slug}`}>{p.recurring ? 'Join' : 'Details'}</a>
-          </article>
-        ))}
-      </div>
+
+      <aside class="hx__cred" aria-label="About F.I.T." data-hx>
+        <p class="hx__cred-k">The crew behind it</p>
+        <p class="hx__cred-h">Founded by three Las Vegas firefighters</p>
+        <dl class="hx__cred-list">
+          <div><dt>When</dt><dd>Saturday mornings, 2 hours</dd></div>
+          <div><dt>Where</dt><dd>Outdoors in Las Vegas parks</dd></div>
+          <div><dt>First visit</dt><dd>Free, one per person</dd></div>
+        </dl>
+      </aside>
     </div>
+
+    <ul class="hx__feats" aria-label="What F.I.T. offers">
+      <li data-hx>Academy-style group workouts</li>
+      <li data-hx>Classroom: EMS, fire science, interviews</li>
+      <li data-hx>1:1 training and study sessions</li>
+      <li data-hx>A members' community group</li>
+    </ul>
   </section>
 
-  <!-- GOAL -->
-  <section class="section bg-soot goal">
-    <div class="wrap goal__in">
-      <figure class="goal__ph rv"><img src="/img/lvfr-paramedic-600.webp" srcset="/img/lvfr-paramedic-600.webp 600w, /img/lvfr-paramedic.webp 917w" sizes="(max-width: 760px) 92vw, 420px" alt="A Las Vegas Fire &amp; Rescue paramedic in turnout gear and an HR44 helmet, standing in front of a fire engine" width="917" height="1464" loading="lazy" /></figure>
-      <div class="goal__copy">
-        <p class="eyebrow">The goal</p>
-        <h2>Earn the helmet.</h2>
-        <p class="lede">Every session at F.I.T. points at one day: your first shift on a Las Vegas valley crew. We train you for the test, the academy and the job after it.</p>
-        <a class="btn" href="/events">Start with a free session</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- READY -->
-  <section class="section bg-concrete ready">
-    <div class="wrap ready__in">
-      <div>
-        <p class="eyebrow">Free 2-minute check</p>
-        <h2>Would you pass LVFR's physical today?</h2>
-        <p class="lede">Put in your numbers and see where you stand against the hiring test and the tougher academy standard you're tested on from day one.</p>
-        <a class="btn" href="/ready">Check my numbers</a>
-      </div>
-      <div class="ready__gauge rv" role="table" aria-label="LVFR hiring and academy standards">
-        <div class="ready__row ready__row--h" role="row"><span role="columnheader">Event</span><span role="columnheader">Hiring</span><span role="columnheader">Academy</span></div>
-        {lvfrStandards.map((s) => (
-          <div class="ready__row" role="row"><span role="cell">{s.label}</span><span role="cell" class="mono">{s.unit === 'm:ss' ? fmt(s.hire) : `${s.hire} ${s.unit}`}</span><span role="cell" class="mono red">{s.unit === 'm:ss' ? fmt(s.academy) : `${s.academy} ${s.unit}`}</span></div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- CREW -->
-  <section class="section bg-paper crew">
-    <div class="wrap crew__in">
-      <div class="crew__copy">
-        <p class="eyebrow">Our why</p>
-        <h2>Built by firefighters who remember the climb.</h2>
-        <p class="lede">F.I.T. gives candidates the guidance, accountability and supportive community they need to show up prepared, and take their next step toward serving others.</p>
-        <a class="link-arrow" href="/about">Meet the crew <span aria-hidden="true">→</span></a>
-      </div>
-      <ul class="crew__list">
-        {[['nicholas-deluca', 'Nicholas Deluca', '44% 46%'], ['jimi-vargas', 'Jimi Vargas', '35% 46%'], ['phillip-shamburger', 'Phillip Shamburger', '57% 46%']].map(([f, n, fp]) => (
-          <li class="crew__p rv"><span class="crew__ph" style={`--fp:${fp}`}><img src={`/img/${f}.webp`} alt="" width="465" height="461" loading="lazy" /></span><span>{n}</span></li>
-        ))}
+  <!-- ============ TICKER: LVFR's six events ============ -->
+  <section class="tk" aria-label="The six events in LVFR's physical assessment">
+    <p class="tk__label">LVFR's six events</p>
+    <div class="tk__vp">
+      <ul class="tk__row" data-ticker>
+        {[0, 1].map((n) => events.map((e) => <li aria-hidden={n === 1 ? 'true' : undefined}>{e}</li>))}
       </ul>
     </div>
   </section>
 
-  <!-- FAQ -->
-  <section class="section bg-concrete">
-    <div class="wrap faqwrap">
-      <div><p class="eyebrow">Straight answers</p><h2>Before your first session</h2><a class="link-arrow" href="/faq">All questions <span aria-hidden="true">→</span></a></div>
+  <!-- ============ DEPARTMENT TEST BOARD ============ -->
+  <section class="section dt on-dark" aria-labelledby="dt-h">
+    <div class="wrap">
+      <div class="dt__head">
+        <p class="eyebrow">Know your test</p>
+        <h2 id="dt-h">Las Vegas Fire doesn't use the <span class="dt__strike">CPAT<span class="dt__line" aria-hidden="true"></span></span>.</h2>
+        <p class="lede">Every department in the valley runs its own hiring process. Train for the wrong test and you find out on test day. We prep you for the one your department actually gives.</p>
+      </div>
+
+      <div class="dt__board" role="region" aria-label="Hiring tests by department" tabindex="0">
+        <table class="dt__table">
+          <caption class="sr-only">Written test, physical test and CPAT requirement for the four main Las Vegas valley fire departments</caption>
+          <thead>
+            <tr>
+              <td class="dt__corner"></td>
+              {depts.map((d) => (
+                <th scope="col" class={testRows[d.slug].hot ? 'is-hot' : undefined}>
+                  <span class="dt__short">{d.short}</span>
+                  <span class="dt__name">{d.name}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Physical test</th>
+              {depts.map((d) => <td class={testRows[d.slug].hot ? 'is-hot' : undefined} data-k="Physical test">{testRows[d.slug].physical}</td>)}
+            </tr>
+            <tr>
+              <th scope="row">Written test</th>
+              {depts.map((d) => <td class={testRows[d.slug].hot ? 'is-hot' : undefined} data-k="Written test">{testRows[d.slug].written}</td>)}
+            </tr>
+            <tr>
+              <th scope="row">CPAT card</th>
+              {depts.map((d) => (
+                <td class={testRows[d.slug].hot ? 'is-hot' : undefined} data-k="CPAT card">
+                  <span class={`dt__badge ${d.cpat ? 'is-req' : 'is-no'}`}>{testRows[d.slug].cpat}</span>
+                </td>
+              ))}
+            </tr>
+            <tr class="dt__links">
+              <th scope="row"><span class="sr-only">Department guide</span></th>
+              {depts.map((d) => (
+                <td class={testRows[d.slug].hot ? 'is-hot' : undefined}><a class="link-arrow" href={`/hiring/${d.slug}`}>{d.short} guide <span aria-hidden="true">→</span></a></td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="dt__cards">
+        {depts.map((d) => (
+          <li class={`dt__card ${testRows[d.slug].hot ? 'is-hot' : ''}`}>
+            <p class="dt__short">{d.short}</p>
+            <p class="dt__name">{d.name}</p>
+            <dl>
+              <div><dt>Physical test</dt><dd>{testRows[d.slug].physical}</dd></div>
+              <div><dt>Written test</dt><dd>{testRows[d.slug].written}</dd></div>
+              <div><dt>CPAT card</dt><dd><span class={`dt__badge ${d.cpat ? 'is-req' : 'is-no'}`}>{testRows[d.slug].cpat}</span></dd></div>
+            </dl>
+            <a class="link-arrow" href={`/hiring/${d.slug}`}>{d.short} guide <span aria-hidden="true">→</span></a>
+          </li>
+        ))}
+      </ul>
+      <p class="dt__note">From each department's own recruiting pages. Hiring windows are short and usually once a year: see the <a href="/hiring">Southern Nevada hiring guide</a>.</p>
+    </div>
+  </section>
+
+  <!-- ============ THE SATURDAY SESSION: horizontal rail (pinned on desktop) ============ -->
+  <section class="ss" aria-labelledby="ss-h" data-rail>
+    <div class="ss__in">
+      <div class="ss__vp" tabindex="0" aria-label="The Saturday session, scroll sideways">
+        <ol class="ss__track" data-track>
+          <li class="ss__intro">
+            <p class="eyebrow">The Saturday session</p>
+            <h2 id="ss-h">Two hours. Outdoors. <em>No shortcuts.</em></h2>
+            <p class="ss__intro-p">Each group session is {sessionInfo.length} of high-intensity, academy-style training in Las Vegas parks like Majestic Park and Bill Briare Park. Every photo here is from a F.I.T. session.</p>
+            <p class="ss__hint" aria-hidden="true"><span></span><b class="ss__hint-d">Scroll the session</b><b class="ss__hint-t">Swipe the session</b></p>
+          </li>
+          {rail.map((r) => (
+            <li class="ss__card">
+              <img src={`/img/${r.f}-rail.webp`} srcset={`/img/${r.f}-480.webp 480w, /img/${r.f}-rail.webp 706w`} sizes="(max-width: 760px) 74vw, 400px" alt={r.alt} width="480" height="706" loading="lazy" decoding="async" />
+              <div class="ss__cap"><span class="ss__k">{r.k}</span><span class="ss__t">{r.t}</span></div>
+            </li>
+          ))}
+          <li class="ss__card ss__card--end">
+            <p class="ss__end-k">Your first one is free</p>
+            <p class="ss__end-h">Bring water, work gloves and sunscreen.</p>
+            <p class="ss__end-p">Wear any workout gear you like. Turnouts are fine. Sign the waiver before you arrive, or fill it out on site before the workout starts.</p>
+            <a class="btn btn--light" href="/events">See session dates</a>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROGRAMS: four separate offers ============ -->
+  <section class="section pg on-dark" aria-labelledby="pg-h">
+    <div class="wrap">
+      <div class="pg__head">
+        <p class="eyebrow">Ways to train</p>
+        <h2 id="pg-h">Start free. <em>Then keep showing up.</em></h2>
+      </div>
+      <ul class="pg__grid">
+        {plans.map((p) => (
+          <li class={`pg__card ${p.hot ? 'is-hot' : ''}`}>
+            {p.hot && <span class="pg__flag">Members save 50% on group sessions</span>}
+            <p class="pg__k">{p.k}</p>
+            <h3>{p.name}</h3>
+            <p class="pg__price">{p.from && <small>From</small>}<b>{p.price}</b><small>{p.per}</small></p>
+            <p class="pg__short">{p.short}</p>
+            <ul class="pg__list">{p.list.map((l) => <li>{l}</li>)}</ul>
+            <a class={`btn btn--sm ${p.hot ? '' : 'btn--light'}`} href={p.href}>{p.cta}</a>
+          </li>
+        ))}
+      </ul>
+      <div class="pg__month">
+        <p class="pg__month-k">A month at F.I.T.</p>
+        <ul>
+          <li><b>3 to 4</b><span>group sessions</span></li>
+          <li><b>1</b><span>classroom session</span></li>
+          <li class="pg__topics"><span>Classroom topics rotate through interview prep, personal training and fitness, nutrition, fire science and EMS.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ READINESS CHECK TEASER ============ -->
+  <section class="section rd" aria-labelledby="rd-h">
+    <div class="wrap rd__in">
+      <div class="rd__copy">
+        <p class="eyebrow">Free 2-minute check</p>
+        <h2 id="rd-h">Would you pass LVFR's physical <em>today?</em></h2>
+        <p class="lede">The hiring test is only the floor. LVFR tests recruits again during the academy against tougher numbers, and tells them to arrive already fit. Put in your numbers and see where you stand on both.</p>
+        <a class="btn" href="/ready">Check my numbers</a>
+      </div>
+      <div class="rd__panel">
+        <div class="rd__legend" aria-hidden="true"><span class="rd__key rd__key--h">Hiring standard</span><span class="rd__key rd__key--a">Academy standard</span></div>
+        <table class="rd__table">
+          <caption class="sr-only">LVFR hiring and academy fitness standards</caption>
+          <thead><tr><th scope="col">Event</th><th scope="col">Hiring</th><th scope="col">Academy</th></tr></thead>
+          <tbody>
+            {lvfrStandards.map((s) => (
+              <tr style={`--w:${share(s)}%`}>
+                <th scope="row">{s.label}<span class="rd__bar" aria-hidden="true"><span></span></span></th>
+                <td>{val(s, s.hire)}</td>
+                <td class="rd__a">{val(s, s.academy)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="rd__foot">Bars show the hiring mark as a share of the academy mark. Source: Las Vegas Fire &amp; Rescue recruiting documents.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WHERE THIS LEADS (paramedic portrait) ============ -->
+  <section class="wl on-dark" aria-labelledby="wl-h">
+    <div class="wl__ph">
+      <img src="/img/lvfr-paramedic-600.webp" srcset="/img/lvfr-paramedic-600.webp 600w, /img/lvfr-paramedic.webp 917w" sizes="(max-width: 860px) 100vw, 46vw" alt="Black and white portrait of a Las Vegas Fire &amp; Rescue paramedic in turnout gear and an HR44 helmet, standing in front of a fire engine" width="917" height="1464" loading="lazy" decoding="async" />
+    </div>
+    <div class="wl__copy">
+      <p class="eyebrow">Where this leads</p>
+      <h2 id="wl-h">Earn the <em>helmet.</em></h2>
+      <p class="lede">Every Saturday at F.I.T. points at one day: your first shift on a Las Vegas valley crew. We train you for the test, for the academy and for the job after it.</p>
+      <ul class="wl__steps">
+        <li><b>The test</b><span>Written exam, physical, interviews</span></li>
+        <li><b>The academy</b><span>Arrive fit enough to keep up</span></li>
+        <li><b>The job</b><span>Show up ready for the crew</span></li>
+      </ul>
+      <a class="btn" href="/events">Start with a free session</a>
+    </div>
+  </section>
+
+  <!-- ============ CREW ============ -->
+  <section class="section cr" aria-labelledby="cr-h">
+    <div class="wrap cr__in">
+      <figure class="cr__ph">
+        <img src="/img/founders-majestic-park-480.webp" srcset="/img/founders-majestic-park-480.webp 480w, /img/founders-majestic-park.webp 863w" sizes="(max-width: 860px) 92vw, 40vw" alt="The three F.I.T. coaches standing arm in arm under the arch at Majestic Park" width="863" height="1266" loading="lazy" decoding="async" />
+        <figcaption>Majestic Park, Las Vegas</figcaption>
+      </figure>
+      <div class="cr__copy">
+        <p class="eyebrow">The crew</p>
+        <h2 id="cr-h">Coached by people who <em>do the job.</em></h2>
+        <p class="lede">F.I.T. was founded by three local firefighters to give candidates the guidance, accountability and supportive community they need to show up prepared, and take their next step toward serving others.</p>
+        <ul class="cr__list">
+          {crew.map(([f, n, fp]) => (
+            <li class="cr__p">
+              <span class="cr__face" style={`--fp:${fp}`}><img src={`/img/${f}-s.webp`} alt={`Portrait of ${n}`} width="465" height="461" loading="lazy" decoding="async" /></span>
+              <span class="cr__n">{n}</span>
+              <span class="cr__r">Co-founder</span>
+            </li>
+          ))}
+        </ul>
+        <a class="link-arrow" href="/about">Meet the crew <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="section fq" id="faq" aria-labelledby="fq-h">
+    <div class="wrap fq__in">
+      <div class="fq__head">
+        <p class="eyebrow">Straight answers</p>
+        <h2 id="fq-h">Before your first <em>Saturday</em></h2>
+        <p>Still unsure? Email <a href="mailto:inquiries@firstintraininglv.com">inquiries@firstintraininglv.com</a> or read <a href="/faq">every question</a>.</p>
+      </div>
       <div class="faq" data-faq>{faq.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}</div>
     </div>
   </section>
 
-  <!-- FINAL -->
-  <section class="section bg-engine grain final">
-    <div class="wrap final__in">
-      <h2>Your first session is on us.</h2>
-      <div>
-        <p class="lede">{upcomingSessions.length ? 'Pick a date and bring water, work gloves and sunscreen.' : 'New dates are posted on the events page. Bring water, work gloves and sunscreen.'}</p>
-        <div class="hero__cta"><a class="btn btn--gold" href="/events">See upcoming sessions</a><a class="btn btn--ghost" href="/contact">Ask a question</a></div>
+  <!-- ============ FINAL CTA over a photo ============ -->
+  <section class="fn on-dark" aria-labelledby="fn-h">
+    <div class="fn__ph">
+      <img src="/img/group-majestic-park-480.webp" srcset="/img/group-majestic-park-480.webp 480w, /img/group-majestic-park.webp 706w" sizes="(max-width: 860px) 100vw, 50vw" alt="A large group of F.I.T. candidates and coaches posing together under the Majestic Park arch" width="706" height="1039" loading="lazy" decoding="async" />
+    </div>
+    <div class="fn__copy">
+      <p class="eyebrow">Your crew is waiting</p>
+      <h2 id="fn-h">Your first session is <em>on us.</em></h2>
+      <p class="lede">{upcomingSessions.length ? 'Pick a Saturday, then bring water, work gloves and sunscreen.' : 'New dates are posted on the sessions page. Bring water, work gloves and sunscreen.'}</p>
+      <div class="hx__cta">
+        <a class="btn" href="/events">See sessions</a>
+        <a class="btn btn--ghost" href="/contact">Ask a question</a>
       </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .goal__in { display: grid; grid-template-columns: minmax(0, 420px) 1fr; gap: var(--s6); align-items: center; }
-  .goal__ph { margin: 0; clip-path: polygon(0 0, 100% 0, 100% 92%, 88% 100%, 0 100%); }
-  .goal__ph img { display: block; width: 100%; height: auto; }
-  .goal h2 { font-size: var(--step-4); }
-  @media (max-width: 760px) { .goal__in { grid-template-columns: 1fr; gap: var(--s4); } .goal__ph { max-width: 420px; } }
+  /* every home section clips its own decorative overhangs (skewed plates, parallax) */
+  section { overflow-x: clip; }
 
-  .hero { padding-block: clamp(40px, 6vw, 88px) clamp(56px, 7vw, 110px); overflow: hidden; }
-  .hero__in { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
-  .hero__h { font-size: clamp(3.1rem, 1.6rem + 5.4vw, 7rem); max-width: 11ch; }
-  .hero__u { background: linear-gradient(180deg, transparent 72%, var(--trim) 72% 88%, transparent 88%); }
-  .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--s4); }
-  .hero__facts { list-style: none; padding: 0; margin: var(--s5) 0 0; display: flex; flex-wrap: wrap; gap: 0; border-top: 2px solid var(--soot); max-width: 560px; }
-  .hero__facts li { flex: 1 1 140px; padding: 14px 16px 0 0; display: grid; gap: 2px; }
-  .hero__facts li + li { border-left: 1px solid var(--line); padding-left: 16px; }
-  .hero__facts b { font-size: 1.3rem; }
-  .hero__facts span { font-size: .85rem; color: var(--steel); }
-  .hero__art { position: relative; min-height: 560px; }
-  .hero__big { margin: 0; position: absolute; right: 0; top: 0; width: 78%; clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px)); box-shadow: var(--shadow); }
-  .hero__big img { width: 100%; aspect-ratio: 706 / 1000; object-fit: cover; }
-  .hero__small { position: absolute; left: 0; bottom: -10px; width: 46%; padding: 10px 10px 14px; transform: rotate(-4deg); }
-  .hero__small img { aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 25%; width: 100%; }
-  .hero__small figcaption { font-weight: 700; font-size: .95rem; padding-top: 10px; display: grid; }
-  .hero__small figcaption .mono { font-size: .64rem; letter-spacing: .12em; text-transform: uppercase; color: var(--engine); }
-  .hero__stamp { position: absolute; right: -8px; bottom: 60px; width: 118px; height: 118px; border-radius: 50%; background: var(--gold-leaf); display: grid; place-content: center; text-align: center; transform: rotate(12deg); box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); font-family: var(--f-display); text-transform: uppercase; line-height: .9; color: var(--soot); }
-  .hero__stamp span { font-size: .9rem; font-weight: 700; letter-spacing: .12em; }
-  .hero__stamp b { font-size: 1.6rem; font-weight: 900; }
+  /* ====================== HERO ====================== */
+  .hx { position: relative; isolation: isolate; overflow: hidden; color: #fff; background: var(--char-950);
+    min-height: min(100svh - 76px, 980px); display: grid; grid-template-rows: 1fr auto; }
+  .hx__strip { position: absolute; inset: 0 -7%; z-index: -2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .hx__panel { margin: 0; position: relative; overflow: hidden; transform: skewX(var(--skew)); background: var(--char-900); }
+  /* charcoal duotone: the photo multiplies over a steel highlight, a charcoal layer lifts the shadows; grain on top.
+     The source files are only 706px wide, so the treatment is what keeps them crisp-looking at full height. */
+  .hx__media { position: absolute; inset: 0 -30%; transform: skewX(10deg); isolation: isolate; background: #dfe8f3; }
+  .hx__media img { width: 100%; height: 112%; object-fit: cover; mix-blend-mode: multiply; filter: grayscale(1) contrast(1.1); }
+  .hx__media::after { content: ''; position: absolute; inset: 0; background: var(--char-900); mix-blend-mode: lighten; pointer-events: none; }
+  /* the lead panel (turnout gear) gets the brightest mapping so the subject pops */
+  .hx__panel--3 .hx__media { background: #eef3f9; }
+  .hx__panel--3 .hx__media img { filter: grayscale(1) contrast(1.2); }
+  .hx__panel::after { content: ''; position: absolute; inset: 0; background-image: var(--noise); background-size: 180px; opacity: .45; mix-blend-mode: overlay; pointer-events: none; }
+  .hx__panel--1 .hx__media img { object-position: 46% 55%; }
+  .hx__panel--2 .hx__media img { object-position: 38% 48%; }
+  .hx__panel--3 .hx__media img { object-position: 40% 34%; }
+  .hx__panel--4 .hx__media img { object-position: 64% 28%; }
+  /* dark underlay only behind the copy (left) and the feature strip (bottom); panels 3 and 4 stay open */
+  .hx__scrim { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(ellipse 820px 460px at 24% 80%, rgba(17,16,15,.74), rgba(17,16,15,0) 72%),
+      linear-gradient(90deg, rgba(17,16,15,.84) 0%, rgba(17,16,15,.7) 30%, rgba(17,16,15,.46) 50%, rgba(17,16,15,.14) 66%, rgba(17,16,15,0) 80%),
+      linear-gradient(0deg, rgba(17,16,15,.9) 0%, rgba(17,16,15,.35) 14%, rgba(17,16,15,0) 26%),
+      linear-gradient(180deg, rgba(17,16,15,.5) 0%, rgba(17,16,15,0) 12%); }
+  /* the headline spans the full measure on two lines; lede + CTAs and the credentials card share the row below */
+  .hx__in { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 368px; column-gap: var(--s5); align-content: end; align-items: end; padding-block: clamp(64px, 9vh, 120px) var(--s5); }
+  .hx__copy { display: contents; }
+  .hx__copy > .eyebrow, .hx__h { grid-column: 1 / -1; justify-self: start; }
+  .hx__act { grid-column: 1; align-self: end; }
+  .hx__cred { grid-column: 2; grid-row: 3; align-self: end; }
+  :global(.js-intro) .hx [data-hx], :global(.js-intro) .hx__h { opacity: 0; }
+  .hx__h { font-size: clamp(2.6rem, .7rem + 5vw, 5.6rem); line-height: .92; font-stretch: 108%; margin-bottom: .3em; text-shadow: 0 2px 28px rgba(17,16,15,.85), 0 1px 4px rgba(17,16,15,.6); }
+  .hx__l { display: block; white-space: nowrap; }
+  .hx__h em { color: var(--signal); padding-right: .06em; }
+  .hx__lede { font-size: var(--step-1); line-height: 1.5; color: var(--on-dark); max-width: 46ch; text-shadow: 0 1px 16px rgba(17,16,15,.8); }
+  .hx__cta { display: flex; flex-wrap: wrap; gap: 14px 18px; margin-top: var(--s4); }
+  .hx__cred { justify-self: end; width: 100%; padding: var(--s3) var(--s3) var(--s2); background: rgba(25,23,22,.66); border: 1px solid rgba(255,255,255,.18); border-radius: var(--radius);
+    backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 30px 60px -30px rgba(0,0,0,.7); }
+  .hx__cred-k { font-family: var(--f-display); font-stretch: 125%; font-weight: 760; font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; color: var(--signal-hi); margin: 0 0 6px; }
+  .hx__cred-h { font-family: var(--f-display); font-weight: 840; font-stretch: 108%; text-transform: uppercase; font-size: 1.12rem; line-height: 1.1; margin: 0 0 var(--s2); color: #fff; }
+  .hx__cred-list { margin: 0; display: grid; }
+  .hx__cred-list div { display: grid; grid-template-columns: 5.6em 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.12); font-size: .92rem; }
+  .hx__cred-list dt { color: var(--on-dark-2); font-weight: 600; }
+  .hx__cred-list dd { margin: 0; color: #fff; font-weight: 600; }
+  .hx__feats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(255,255,255,.14); background: rgba(17,16,15,.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .hx__feats li { display: flex; align-items: center; gap: 12px; padding: 18px var(--gutter); font-weight: 600; font-size: .95rem; color: var(--on-dark); }
+  .hx__feats li + li { border-left: 1px solid rgba(255,255,255,.1); }
+  .hx__feats li::before { content: ''; flex: none; width: 8px; height: 18px; background: var(--signal); transform: skewX(var(--skew)); }
 
-  .test__head { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--s5); align-items: end; margin-bottom: var(--s5); }
-  .test__head h2 { margin: 0; max-width: 14ch; }
-  .test__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; background: rgba(255,255,255,.12); }
-  .test__item { background: var(--soot); padding: var(--s4) var(--s3); display: grid; gap: 6px; align-content: start; }
-  .test__item h3 { font-size: var(--step-4); margin: 0; color: #fff; }
-  .test__item p { margin: 0; color: #c3c6c0; font-size: .95rem; }
-  .test__n { color: var(--trim); font-size: .75rem; }
-  .test__item .test__phys { color: var(--gold-1); font-weight: 700; margin: 8px 0 14px; }
-  .test__item .link-arrow { color: #fff; justify-self: start; font-size: .92rem; }
+  /* ====================== TICKER ====================== */
+  .tk { display: flex; align-items: stretch; background: var(--stone-100); border-bottom: 1px solid rgba(36,33,32,.1); overflow: hidden; }
+  .tk__label { position: relative; z-index: 1; flex: none; margin: 0; display: flex; align-items: center; padding: 0 var(--s4) 0 var(--gutter); background: var(--signal-ink); color: #fff;
+    font-family: var(--f-display); font-weight: 820; font-stretch: 120%; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
+  .tk__vp { overflow: hidden; flex: 1; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+  .tk__row { list-style: none; margin: 0; padding: 0; display: flex; width: max-content; will-change: transform; }
+  .tk__row li { display: flex; align-items: center; gap: 28px; padding: 20px 0 20px 28px; white-space: nowrap; font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 125%; font-size: clamp(1.25rem, .9rem + 1.4vw, 2.1rem); text-transform: uppercase; color: var(--char); letter-spacing: -.01em; }
+  .tk__row li::after { content: ''; width: 12px; height: 26px; background: var(--signal); transform: skewX(var(--skew)); }
 
-  .month__in { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: var(--s5); align-items: start; }
-  .month__copy { position: sticky; top: 110px; }
-  .month__board { display: grid; gap: var(--s3); }
-  .month__card { position: relative; background: #fff; padding: var(--s4); padding-right: 120px; box-shadow: var(--shadow); border-left: 8px solid var(--engine); }
-  .month__card--class { border-color: var(--gold-2); margin-left: clamp(0px, 4vw, 48px); }
-  .month__card--one { border-color: var(--soot); margin-left: clamp(0px, 8vw, 96px); }
-  .month__card h3 { margin-top: 12px; }
-  .month__card p { margin: 0; }
-  .month__x { position: absolute; right: var(--s4); top: var(--s4); font-size: 1.1rem; font-weight: 600; color: var(--engine); }
+  /* ====================== DEPARTMENT TEST BOARD ====================== */
+  .dt { background: var(--speed-dark), radial-gradient(900px 600px at 0% 0%, var(--char-700), transparent 65%), linear-gradient(180deg, var(--char), var(--char-900)); color: var(--on-dark); }
+  .dt h2 { color: #fff; max-width: 20ch; margin: 0 0 var(--s3); }
+  .dt__head { max-width: 1040px; margin-bottom: var(--s6); }
+  .dt__head .lede { margin: 0; max-width: 58ch; }
+  .dt__strike { position: relative; display: inline-block; color: var(--on-dark-2); }
+  .dt__line { position: absolute; left: -4%; right: -4%; top: 50%; height: .13em; background: var(--signal); transform: rotate(-7deg); transform-origin: left center; border-radius: 2px; box-shadow: 0 0 0 3px var(--char); }
+  .dt__board { overflow-x: auto; border-radius: var(--radius); }
+  .dt__board:focus-visible { outline-offset: 4px; }
+  .dt__table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; min-width: 860px; }
+  .dt__table th, .dt__table td { text-align: left; vertical-align: top; padding: 18px 20px; border-bottom: 1px solid rgba(255,255,255,.1); font-size: .98rem; line-height: 1.45; }
+  .dt__table thead th { padding-top: 26px; padding-bottom: 22px; border-bottom: 1px solid rgba(255,255,255,.22); }
+  .dt__table tbody th { font-family: var(--f-display); font-stretch: 120%; font-weight: 760; font-size: .76rem; letter-spacing: .12em; text-transform: uppercase; color: var(--on-dark-2); width: 15%; }
+  .dt__corner { width: 15%; border-bottom-color: rgba(255,255,255,.22) !important; }
+  .dt__short { display: block; font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 120%; font-size: clamp(2rem, .9rem + 2vw, 3.1rem); line-height: .9; color: #fff; }
+  .dt__name { display: block; margin-top: 8px; font-size: .86rem; font-weight: 600; color: var(--on-dark-2); }
+  .dt__table .is-hot { background: rgba(255,255,255,.06); }
+  .dt__table thead .is-hot { background: linear-gradient(180deg, rgba(211,39,29,.26), rgba(255,255,255,.06)); border-radius: var(--radius) var(--radius) 0 0; }
+  .dt__table thead .is-hot .dt__short { color: var(--signal-hi); }
+  .dt__links td { border-bottom: 0; padding-top: 20px; padding-bottom: 26px; }
+  .dt__links .is-hot { border-radius: 0 0 var(--radius) var(--radius); }
+  .dt__links a { color: #fff; font-size: .92rem; }
+  .dt__badge { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: .9rem; padding: 6px 12px; border-radius: 2px; }
+  .dt__badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .dt__badge.is-no { background: rgba(255,106,92,.14); color: var(--signal-hi); }
+  .dt__badge.is-req { background: rgba(255,255,255,.1); color: #fff; }
+  .dt__cards { display: none; list-style: none; margin: 0; padding: 0; gap: 12px; }
+  .dt__card { padding: var(--s3); border-radius: var(--radius); background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); }
+  .dt__card.is-hot { background: linear-gradient(170deg, rgba(211,39,29,.2), rgba(255,255,255,.05)); border-color: rgba(255,106,92,.4); }
+  .dt__card.is-hot .dt__short { color: var(--signal-hi); }
+  .dt__card .dt__short, .dt__card .dt__name { margin: 0; }
+  .dt__card dl { margin: var(--s2) 0; display: grid; }
+  .dt__card dl div { display: grid; grid-template-columns: 7.4em 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.1); font-size: .92rem; }
+  .dt__card dt { font-weight: 700; font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; color: var(--on-dark-2); padding-top: 2px; }
+  .dt__card dd { margin: 0; color: #fff; }
+  .dt__card .link-arrow { color: #fff; font-size: .92rem; }
+  .dt__note { margin: var(--s3) 0 0; font-size: .9rem; color: var(--on-dark-2); max-width: none; }
+  .dt__note a { color: #fff; }
 
-  .gal { padding-block: var(--section); overflow: hidden; }
-  .gal__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s3); margin-bottom: var(--s5); }
-  .gal__head h2 { margin: 0; }
-  .gal__head .lede { margin: 0; }
-  .gal__track { display: flex; gap: var(--s3); overflow-x: auto; padding: 0 max(20px, calc((100vw - 1240px) / 2)) var(--s3); scroll-snap-type: x mandatory; scroll-padding-inline: max(20px, calc((100vw - 1240px) / 2)); scrollbar-width: thin; scrollbar-color: var(--gold-2) transparent; }
-  .gal__track:focus-visible { outline-offset: -3px; }
-  .gal__item { margin: 0; flex: 0 0 clamp(220px, 24vw, 320px); scroll-snap-align: start; }
-  .gal__item--low { margin-top: 48px; }
-  .gal__item img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
-  .gal__item figcaption { font-family: var(--f-mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; padding-top: 10px; color: rgba(255,255,255,.85); }
+  /* ====================== SATURDAY SESSION RAIL ====================== */
+  .ss { position: relative; isolation: isolate; background: var(--speed-light), radial-gradient(900px 500px at 100% 0%, #fff, transparent 60%), linear-gradient(180deg, var(--stone-50), var(--stone-100)); overflow: hidden; }
+  .ss__in { padding-block: var(--section); }
+  /* the intro's padding-left lines its text up with the page column on wide screens. That inset grows with the
+     window, so the width below is the TEXT width (content-box): the inset adds to the box instead of eating the copy. */
+  .ss__intro { flex: none; box-sizing: content-box; width: clamp(300px, 30vw, 460px); display: flex; flex-direction: column; justify-content: center; padding: 0 var(--s3) 0 max(0px, calc((100vw - 1280px) / 2 - var(--gutter))); scroll-snap-align: start; }
+  .ss__intro h2 { margin: 0 0 var(--s3); font-size: clamp(2.2rem, 1.3rem + 2.2vw, 3.4rem); }
+  .ss__intro h2 em { color: var(--stone-600); }
+  .ss__intro-p { margin: 0 0 var(--s4); color: var(--stone-600); font-size: var(--step-0); line-height: 1.55; max-width: 38ch; }
+  .ss__hint { display: flex; align-items: center; gap: 12px; margin: 0; font-family: var(--f-display); font-stretch: 120%; font-weight: 760; font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; color: var(--char); }
+  .ss__hint span { width: 56px; height: 2px; background: var(--char); position: relative; }
+  .ss__hint b { font: inherit; }
+  .ss__hint-t { display: none; }
+  @media (hover: none), (max-width: 1023px) { .ss__hint-d { display: none; } .ss__hint-t { display: inline; } }
+  .ss__hint span::after { content: ''; position: absolute; right: -1px; top: -4px; width: 10px; height: 10px; border-top: 2px solid var(--char); border-right: 2px solid var(--char); transform: rotate(45deg); }
+  .ss__vp { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; padding-bottom: 8px; }
+  .ss__vp::-webkit-scrollbar { display: none; }
+  .ss__vp:focus-visible { outline-offset: -3px; }
+  .ss__track { list-style: none; margin: 0; padding: 0 var(--gutter); display: flex; align-items: stretch; gap: var(--s3); width: max-content; }
+  .ss__card { position: relative; flex: none; width: clamp(250px, 26vw, 360px); aspect-ratio: 480 / 680; overflow: hidden; border-radius: var(--radius); scroll-snap-align: start; box-shadow: var(--shadow-lg); background: var(--char); }
+  .ss__card img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); filter: contrast(1.05) saturate(1.05); }
+  .ss__card:hover img { transform: scale(1.04); }
+  .ss__card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(17,16,15,.9) 0%, rgba(17,16,15,.35) 32%, transparent 55%); pointer-events: none; }
+  .ss__cap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: var(--s3); color: #fff; display: grid; gap: 6px; }
+  .ss__k { font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 120%; font-size: clamp(1.6rem, 1.2rem + 1vw, 2.2rem); text-transform: uppercase; line-height: .9; }
+  .ss__t { font-weight: 600; font-size: .95rem; color: var(--on-dark); }
+  .ss__card--end { background: var(--speed-dark), linear-gradient(160deg, var(--char-700), var(--char-950)); color: #fff; padding: var(--s4); display: flex; flex-direction: column; justify-content: flex-end; gap: var(--s2); }
+  .ss__card--end::after { display: none; }
+  .ss__end-k { margin: 0; font-family: var(--f-display); font-stretch: 125%; font-weight: 760; font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; color: var(--signal-hi); }
+  .ss__end-h { margin: 0; font-family: var(--f-display); font-weight: 860; font-stretch: 108%; font-size: clamp(1.5rem, 1.2rem + .9vw, 2rem); line-height: 1.02; text-transform: uppercase; }
+  .ss__end-p { margin: 0 0 var(--s2); color: var(--on-dark); font-size: .95rem; }
+  .ss__card--end .btn { white-space: nowrap; align-self: flex-start; }
+  .ss__card--end .btn { align-self: flex-start; }
+  /* pinned mode (desktop, motion allowed): the section fills the viewport and the track is driven by scroll */
+  .ss.is-pinned .ss__in { height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-block: 104px 40px; }
+  .ss.is-pinned .ss__vp { overflow: visible; scroll-snap-type: none; }
+  .ss.is-pinned .ss__card { width: auto; height: min(calc(100vh - 190px), 560px); min-height: 400px; }
+  .ss__progress { display: none; }
 
-  .progs__head { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: var(--s3); margin-bottom: var(--s5); }
-  .progs__head h2 { margin: 0; }
-  .progs__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); }
-  .prog { display: flex; flex-direction: column; gap: 6px; }
-  .prog h3 { margin: 0; font-size: var(--step-2); }
-  .prog p { margin: 0; }
-  .prog__k { font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--engine); }
-  .prog .price { font-size: 1.5rem; margin: 6px 0; }
-  .prog .price small { font-size: .75rem; color: var(--steel); font-family: var(--f-body); }
-  .prog .btn { margin-top: auto; align-self: flex-start; }
-  .prog > p:last-of-type { margin-bottom: var(--s3); }
-  .prog--hot { background: linear-gradient(165deg, var(--soot), #2a2f36); color: #f1f2ee; }
-  .prog--hot .price small { color: #b9bdb7; }
-  .prog--hot .prog__k { color: var(--trim); }
+  /* ====================== PROGRAMS ====================== */
+  .pg { background: var(--speed-dark), radial-gradient(1000px 600px at 100% 100%, var(--char-700), transparent 60%), var(--char-900); color: var(--on-dark); }
+  .pg h2 { color: #fff; margin: 0; }
+  .pg h2 em { color: var(--on-dark-2); }
+  .pg__head { margin-bottom: var(--s5); }
+  .pg__month { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s3) var(--s5); align-items: center; margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid rgba(255,255,255,.14); }
+  .pg__month-k { margin: 0; font-family: var(--f-display); font-stretch: 120%; font-weight: 760; font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; color: var(--on-dark-2); }
+  .pg__month ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: var(--s2) var(--s5); align-items: center; }
+  .pg__month li { display: flex; align-items: baseline; gap: .3em; color: var(--on-dark); font-weight: 600; }
+  .pg__month b { font-weight: 700; font-size: 1rem; color: #fff; white-space: nowrap; }
+  .pg__topics { padding-left: var(--s4); border-left: 1px solid rgba(255,255,255,.14); font-size: .92rem; color: var(--on-dark-2) !important; font-weight: 500 !important; }
+  .pg__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); align-items: stretch; }
+  .pg__card { position: relative; display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; align-content: start; padding: var(--s5) var(--s3) var(--s3); border-radius: var(--radius); background: linear-gradient(170deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.12);
+    transition: transform .35s var(--ease), border-color .35s, background .35s, box-shadow .35s; overflow: hidden; }
+  .pg__card::before { content: ''; position: absolute; inset: 0; background: var(--speed-dark); opacity: 0; transition: opacity .4s; pointer-events: none; }
+  .pg__card:hover { transform: translateY(-8px); border-color: rgba(255,255,255,.28); box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); }
+  .pg__card:hover::before { opacity: 1; }
+  .pg__card.is-hot { background: linear-gradient(170deg, #fff, var(--stone-100)); color: var(--ink); border-color: transparent; box-shadow: 0 30px 70px -30px rgba(0,0,0,.85); }
+  .pg__card.is-hot::before { background: var(--speed-light); }
+  .pg__flag { position: absolute; left: 0; top: 0; padding: 7px 18px 7px var(--s3); background: var(--signal-ink); color: #fff; font-size: .76rem; font-weight: 700; letter-spacing: .02em; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+  .pg__k { margin: 0 0 8px; font-family: var(--f-display); font-stretch: 125%; font-weight: 760; font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; color: var(--signal-hi); }
+  .pg__card.is-hot .pg__k { color: var(--signal-ink); }
+  .pg__card h3 { color: #fff; margin: 0 0 var(--s2); font-size: clamp(1.15rem, 1.05rem + .4vw, 1.4rem); align-self: start; }
+  .pg__card.is-hot h3 { color: var(--char); }
+  .pg__price { display: flex; align-items: baseline; align-self: end; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 var(--s2); padding-bottom: var(--s2); border-bottom: 1px solid rgba(255,255,255,.12); }
+  .pg__card.is-hot .pg__price { border-color: rgba(36,33,32,.12); }
+  .pg__price b { font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 115%; font-size: 2.1rem; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+  .pg__card.is-hot .pg__price b { color: var(--char); }
+  .pg__price small { font-size: .84rem; font-weight: 600; color: var(--on-dark-2); }
+  .pg__card.is-hot .pg__price small { color: var(--stone-600); }
+  .pg__short { font-size: .95rem; color: var(--on-dark); margin-bottom: var(--s2); }
+  .pg__card.is-hot .pg__short { color: var(--stone-600); }
+  .pg__list { list-style: none; margin: 0 0 var(--s4); padding: 0; display: grid; gap: 8px; font-size: .9rem; font-weight: 600; }
+  .pg__list li { display: flex; gap: 10px; align-items: baseline; }
+  .pg__list li::before { content: ''; flex: none; width: 7px; height: 12px; background: var(--signal); transform: skewX(var(--skew)) translateY(1px); }
+  .pg__card .btn { align-self: end; justify-self: start; }
 
-  .ready__in { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); align-items: center; }
-  .ready__gauge { background: var(--soot); color: #e9eae6; padding: var(--s3); box-shadow: var(--shadow); }
-  .ready__row { display: grid; grid-template-columns: 1.6fr .8fr .8fr; gap: 10px; padding: 12px 6px; border-bottom: 1px solid rgba(255,255,255,.1); font-size: .95rem; }
-  .ready__row--h { font-family: var(--f-mono); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-1); }
-  .ready__row .red { color: #ff7b72; }
+  /* ====================== READINESS ====================== */
+  .rd { background: var(--speed-light), radial-gradient(900px 500px at 0% 100%, #fff, transparent 60%), linear-gradient(180deg, var(--stone-100), var(--stone-50)); }
+  .rd__in { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .rd__copy h2 { max-width: 12ch; }
+  .rd__copy h2 em, .cr__copy h2 em, .fq__head h2 em { color: var(--stone-600); }
+  .rd__copy .lede { margin-bottom: var(--s4); }
+  .rd__panel { background: #fff; border-radius: var(--radius); padding: var(--s4); box-shadow: var(--shadow-lg); border: 1px solid rgba(36,33,32,.08); }
+  .rd__legend { display: flex; gap: var(--s3); margin-bottom: var(--s2); font-size: .82rem; font-weight: 700; color: var(--stone-600); }
+  .rd__key { display: inline-flex; align-items: center; gap: 8px; }
+  .rd__key::before { content: ''; width: 22px; height: 10px; border-radius: 1px; }
+  .rd__key--h::before { background: var(--char); }
+  .rd__key--a::before { background: var(--stone-100); box-shadow: inset 0 0 0 1.5px var(--stone-400); }
+  .rd__table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .rd__table thead th { font-family: var(--f-display); font-stretch: 120%; font-weight: 760; font-size: .76rem; letter-spacing: .12em; text-transform: uppercase; color: var(--stone-600); text-align: right; padding: 0 0 10px 12px; border-bottom: 2px solid var(--char); }
+  .rd__table thead th:first-child { text-align: left; padding-left: 0; }
+  .rd__table tbody th { text-align: left; font-weight: 700; font-size: .95rem; padding: 14px 0 12px; }
+  .rd__table td { text-align: right; font-weight: 700; font-size: .95rem; white-space: nowrap; padding: 14px 0 12px 12px; vertical-align: top; }
+  .rd__table tr + tr th, .rd__table tr + tr td { border-top: 1px solid rgba(36,33,32,.1); }
+  .rd__table .rd__a { color: var(--signal-ink); }
+  .rd__bar { display: block; margin-top: 8px; height: 8px; background: var(--stone-100); box-shadow: inset 0 0 0 1px rgba(36,33,32,.12); border-radius: 1px; overflow: hidden; }
+  .rd__bar span { display: block; height: 100%; width: var(--w); background: linear-gradient(90deg, var(--char-700), var(--char)); transform-origin: left; }
+  .rd__foot { margin: var(--s2) 0 0; font-size: .8rem; color: var(--stone-600); }
 
-  .crew__in { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: var(--s5); align-items: center; }
-  .crew__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
-  .crew__p { display: grid; gap: 10px; }
-  .crew__p:nth-child(2) { transform: translateY(32px); }
-  .crew__ph { display: block; overflow: hidden; aspect-ratio: 4 / 5; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); }
-  .crew__p img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--fp); transform: scale(1.55); transform-origin: var(--fp); filter: grayscale(.15) contrast(1.05); }
-  .crew__p > span:last-child { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: 1.2rem; line-height: 1; }
+  /* ====================== WHERE THIS LEADS ====================== */
+  .wl { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--speed-dark), linear-gradient(180deg, var(--char-950), var(--char-900)); color: var(--on-dark); overflow: hidden; }
+  .wl__ph { position: relative; min-height: 640px; overflow: hidden; clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); }
+  .wl__ph img { position: absolute; inset: -6% 0; width: 100%; height: 112%; object-fit: cover; object-position: 50% 22%; filter: contrast(1.08); }
+  .wl__ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 60%, rgba(17,16,15,.5)), linear-gradient(0deg, rgba(17,16,15,.4), transparent 30%); }
+  .wl__copy { align-self: center; padding: var(--section) var(--gutter) var(--section) clamp(16px, 3vw, 48px); max-width: 640px; }
+  .wl h2 { color: #fff; font-size: clamp(3rem, 1.8rem + 4.6vw, 6.4rem); line-height: .86; }
+  .wl__steps { list-style: none; margin: var(--s4) 0 var(--s5); padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid rgba(255,255,255,.16); }
+  .wl__steps li { display: grid; gap: 4px; padding: var(--s2) var(--s2) 0 0; position: relative; }
+  .wl__steps li + li { padding-left: var(--s2); border-left: 1px solid rgba(255,255,255,.12); }
+  .wl__steps b { font-family: var(--f-display); font-style: italic; font-weight: 880; font-stretch: 115%; text-transform: uppercase; color: #fff; font-size: 1.05rem; }
+  .wl__steps span { font-size: .88rem; color: var(--on-dark-2); line-height: 1.4; }
 
-  .faqwrap { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: var(--s5); align-items: start; }
-  .final__in { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); align-items: center; }
-  .final h2 { margin: 0; font-size: var(--step-5); }
+  /* ====================== CREW ====================== */
+  .cr { background: var(--speed-light), linear-gradient(180deg, #fff, var(--stone-50)); }
+  .cr__in { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .cr__ph { margin: 0; position: relative; }
+  .cr__ph::before { content: ''; position: absolute; inset: 7% -5% -5% 9%; background: var(--char); transform: skewX(var(--skew)); border-radius: var(--radius); z-index: -1; }
+  .cr__ph img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; border-radius: var(--radius); box-shadow: var(--shadow-lg); }
+  .cr__ph figcaption { position: absolute; left: 16px; bottom: 16px; padding: 6px 12px; background: rgba(17,16,15,.78); color: #fff; font-size: .78rem; font-weight: 700; letter-spacing: .04em; border-radius: 2px; }
+  .cr__copy h2 { max-width: 14ch; }
+  .cr__list { list-style: none; margin: var(--s4) 0 var(--s4); padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); }
+  .cr__p { display: grid; gap: 4px; }
+  .cr__face { display: block; overflow: hidden; aspect-ratio: 1; border-radius: var(--radius); margin-bottom: 10px; background: var(--stone-100); box-shadow: var(--shadow); }
+  .cr__face img { width: 100%; height: 100%; object-fit: cover; object-position: var(--fp); transform: scale(1.65); transform-origin: var(--fp); transition: transform .6s var(--ease); }
+  .cr__p:hover .cr__face img { transform: scale(1.74); }
+  .cr__n { font-family: var(--f-display); font-weight: 840; font-stretch: 105%; font-size: 1rem; line-height: 1.1; text-transform: uppercase; }
+  .cr__r { font-size: .86rem; color: var(--stone-600); font-weight: 600; }
 
-  @media (max-width: 1080px) { .progs__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .test__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 900px) {
-    .hero__in, .test__head, .month__in, .ready__in, .crew__in, .faqwrap, .final__in { grid-template-columns: 1fr; }
-    .hero__art { min-height: 0; aspect-ratio: 1 / 1.05; max-width: 520px; width: 100%; justify-self: center; }
-    .month__copy { position: static; }
+  /* ====================== FAQ ====================== */
+  .fq { background: var(--speed-light), linear-gradient(180deg, var(--stone-50), var(--stone-100)); }
+  .fq__in { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .fq__head { position: sticky; top: 120px; }
+  .fq__head h2 { max-width: 11ch; }
+  .fq__head p:last-child { color: var(--stone-600); }
+  .fq__head a { color: var(--ink); font-weight: 700; }
+  .fq__head a:hover { color: var(--signal-ink); }
+
+  /* ====================== FINAL CTA ====================== */
+  .fn { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--speed-dark), linear-gradient(120deg, var(--char-900), var(--char-700)); color: var(--on-dark); overflow: hidden; }
+  .fn__copy { order: -1; align-self: center; justify-self: end; width: min(660px, 100%); padding: var(--section) clamp(16px, 3vw, 48px) var(--section) var(--gutter); }
+  .fn h2 { color: #fff; font-size: clamp(2.5rem, 1.6rem + 3.2vw, 4.4rem); line-height: .9; max-width: 11ch; }
+  .fn .hx__cta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 560px; }
+  .fn .hx__cta .btn { width: 100%; padding-inline: 1em; white-space: nowrap; }
+  .fn__ph { position: relative; min-height: 560px; clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); }
+  .fn__ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+  .fn__ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(25,23,22,.55), rgba(25,23,22,0) 45%), linear-gradient(0deg, rgba(25,23,22,.35), transparent 40%); }
+
+  /* ====================== RESPONSIVE ====================== */
+  @media (max-width: 1180px) {
+    .pg__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hx__feats { grid-template-columns: repeat(2, 1fr); }
+    .hx__feats li:nth-child(3) { border-left: 0; }
+    .hx__feats li:nth-child(n + 3) { border-top: 1px solid rgba(255,255,255,.1); }
   }
-  @media (max-width: 560px) {
-    .progs__grid, .test__grid { grid-template-columns: 1fr; }
-    .month__card { padding-right: var(--s4); padding-top: 56px; }
-    .month__card--class, .month__card--one { margin-left: 0; }
-    .crew__p:nth-child(2) { transform: none; }
-    .crew__p span { font-size: .95rem; }
-    .hero__stamp { width: 96px; height: 96px; right: 0; bottom: 40px; }
-    .hero__stamp b { font-size: 1.3rem; }
-    .hero__facts { display: grid; grid-template-columns: repeat(3, 1fr); }
-    .hero__facts li { padding-right: 8px; }
-    .hero__facts li + li { padding-left: 10px; }
-    .hero__facts b { font-size: 1.05rem; }
+  @media (max-width: 980px) {
+    .hx__in { grid-template-columns: minmax(0, 1fr); align-items: end; }
+    .hx__cred { grid-column: 1; grid-row: auto; justify-self: start; max-width: 520px; margin-top: var(--s4); }
+    .rd__in, .cr__in, .fq__in { grid-template-columns: 1fr; }
+    .pg__month, .pg__month ul { grid-template-columns: 1fr; }
+    .pg__topics { padding-left: 0; border-left: 0; }
+    .fq__head { position: static; }
+    .wl, .fn { grid-template-columns: 1fr; }
+    .wl__ph { min-height: 0; aspect-ratio: 4 / 4.4; clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%); }
+    .wl__copy { padding: var(--s5) var(--gutter) var(--section); max-width: none; }
+    .fn__ph { min-height: 0; aspect-ratio: 4 / 3.4; clip-path: polygon(0 10%, 100% 0, 100% 100%, 0 100%); }
+    .fn__copy { order: 0; justify-self: stretch; width: 100%; padding: var(--s5) var(--gutter) var(--section); }
+    .cr__ph { max-width: 520px; }
+  }
+  @media (max-width: 760px) {
+    .hx { min-height: 0; --band: clamp(220px, 32svh, 300px); }
+    .hx__strip { inset: 0 -16% auto; height: var(--band); grid-template-columns: 1.6fr 1fr; gap: 8px; }
+    .hx__panel--1, .hx__panel--2 { display: none; }
+    .hx__panel--3 .hx__media img { object-position: 42% 40%; }
+    .hx__panel--4 .hx__media img { object-position: 30% 70%; }
+    .hx__scrim { background:
+      linear-gradient(0deg, var(--char-950) 0%, var(--char-950) calc(100% - var(--band) + 24px), rgba(17,16,15,0) calc(100% - var(--band) + 110px)),
+      linear-gradient(180deg, rgba(17,16,15,.45) 0%, rgba(17,16,15,0) 70px); }
+    .hx__in { padding-top: calc(var(--band) - 6px); padding-bottom: var(--s4); }
+    .hx__h { font-size: clamp(2.15rem, .9rem + 6.2vw, 3.3rem); font-stretch: 104%; margin-bottom: .4em; }
+    .hx__l { display: inline; white-space: normal; }
+    .hx__lede { font-size: 1.02rem; }
+    .hx__cta { flex-direction: column; align-items: stretch; margin-top: var(--s3); gap: 12px; }
+    .hx__cta .btn { width: 100%; }
+    .btn { font-size: .9rem; padding-inline: 1.2em; }
+    .hx__cred { max-width: none; }
+    .hx__feats li { padding: 14px var(--gutter); font-size: .86rem; align-items: flex-start; }
+    .dt__head { margin-bottom: var(--s4); }
+    .dt__board { display: none; }
+    .dt__cards { display: grid; }
+    /* phone: intro sits above the cards and stays put while the photos swipe under it */
+    .ss__track { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; row-gap: var(--s4); column-gap: var(--s3); }
+    .ss__intro { grid-row: 1; grid-column: 1 / span 6; position: sticky; left: var(--gutter); justify-self: start; width: calc(100vw - 2 * var(--gutter)); padding: 0; justify-content: flex-start; scroll-snap-align: none; }
+    .ss__card { grid-row: 2; width: min(80vw, 320px); }
+    .ss__intro-p { font-size: .98rem; margin-bottom: var(--s3); }
+    .fn .hx__cta { grid-template-columns: 1fr; max-width: none; }
+    .pg__grid { grid-template-columns: 1fr; }
+    .wl__steps { grid-template-columns: 1fr; }
+    .wl__steps li + li { padding-left: 0; border-left: 0; border-top: 1px solid rgba(255,255,255,.12); padding-top: 12px; margin-top: 12px; }
+    .wl__steps li { grid-template-columns: 8.8em 1fr; align-items: baseline; padding-right: 0; }
+    .cr__list { gap: var(--s2); }
+    .cr__n { font-size: .92rem; }
+    .rd__panel { padding: var(--s3) var(--s2); }
   }
 </style>
 
 <script>
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  gsap.registerPlugin(ScrollTrigger);
+  import { SplitText } from 'gsap/SplitText';
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
   const mm = gsap.matchMedia();
+  const ease = 'power3.out';
+
   mm.add('(prefers-reduced-motion: no-preference)', () => {
-    gsap.from('[data-h]:not(.hero__h)', { y: 28, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 });
-    gsap.from('.hero__h', { y: 28, duration: 0.8, ease: 'power3.out' });
-    gsap.from('.hero__big', { clipPath: 'polygon(0 0, 0 0, 0 0, 0 100%, 0 100%, 0 100%)', duration: 1.1, ease: 'power3.inOut', delay: 0.15 });
-    gsap.from('.hero__small', { y: 60, rotate: -12, opacity: 0, duration: 0.9, ease: 'back.out(1.4)', delay: 0.55 });
-    gsap.from('.hero__stamp', { scale: 0, rotate: -40, duration: 0.7, ease: 'back.out(2)', delay: 0.9 });
-    gsap.to('.hero__big img', { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.from('.gal__item', { y: 80, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.06, scrollTrigger: { trigger: '.gal', start: 'top 75%' } });
+    // ---- hero intro: panels slide up inside their frames, headline lines rise from masks ----
+    const root = document.documentElement;
+    gsap.from('.hx__media', { yPercent: 18, scale: 1.12, duration: 1.4, stagger: 0.09, ease: 'power4.out' });
+    // line-mask reveal on wide screens (two fixed lines); phones get a plain rise so nothing reflows
+    if (matchMedia('(min-width: 761px)').matches) {
+      SplitText.create('[data-split]', {
+        type: 'lines', mask: 'lines', autoSplit: true,
+        onSplit: (self) => {
+          gsap.set('.hx__h', { opacity: 1 });
+          return gsap.from(self.lines, { yPercent: 108, duration: 0.95, stagger: 0.09, ease, delay: 0.1, onComplete: () => self.revert() });
+        },
+      });
+    } else {
+      gsap.fromTo('.hx__h', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease, delay: 0.1 });
+    }
+    gsap.fromTo('[data-hx]', { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.06, ease, delay: 0.4, onComplete: () => root.classList.remove('js-intro') });
+
+    // hero panels drift at different speeds as you scroll away
+    gsap.utils.toArray('.hx__media img').forEach((img, i) => {
+      gsap.to(img, { yPercent: [-6, -12, -4, -10][i] || -8, ease: 'none', scrollTrigger: { trigger: '.hx', start: 'top top', end: 'bottom top', scrub: true } });
+    });
+
+    // ---- ticker: endless loop that leans with your scroll speed ----
+    const row = document.querySelector('[data-ticker]');
+    if (row) {
+      const loop = gsap.to(row, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 });
+      const lean = gsap.quickTo(row, 'skewX', { duration: 0.4, ease: 'power3' });
+      ScrollTrigger.create({
+        trigger: '.tk', start: 'top bottom', end: 'bottom top',
+        onUpdate: (self) => {
+          const v = self.getVelocity();
+          lean(gsap.utils.clamp(-12, 12, v / -220));
+          loop.timeScale(1 + Math.min(4, Math.abs(v) / 900));
+        },
+        onToggle: (self) => (self.isActive ? loop.play() : loop.pause()),
+      });
+      ScrollTrigger.addEventListener('scrollEnd', () => { lean(0); gsap.to(loop, { timeScale: 1, duration: 0.6 }); });
+    }
+
+    // ---- department board: strike through "CPAT", then the columns land ----
+    gsap.from('.dt__line', { scaleX: 0, duration: 0.7, ease: 'power2.inOut', scrollTrigger: { trigger: '.dt h2', start: 'top 75%' } });
+    gsap.from('.dt__board', { y: 40, opacity: 0, duration: 0.9, ease, scrollTrigger: { trigger: '.dt__board', start: 'top 85%' } });
+
+    // ---- programs + crew cards ----
+    ScrollTrigger.batch('.pg__card, .cr__p', { start: 'top 88%', once: true, onEnter: (els) => gsap.from(els, { y: 46, opacity: 0, duration: 0.8, stagger: 0.1, ease }) });
+
+    // ---- readiness bars fill in ----
+    gsap.from('.rd__bar span', { scaleX: 0, duration: 1, stagger: 0.08, ease: 'power2.out', scrollTrigger: { trigger: '.rd__panel', start: 'top 78%' } });
+
+    // ---- portrait and final photo parallax ----
+    gsap.fromTo('.wl__ph img', { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: '.wl', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.from('.wl__steps li', { x: -24, opacity: 0, duration: 0.7, stagger: 0.1, ease, scrollTrigger: { trigger: '.wl__steps', start: 'top 85%' } });
+    gsap.fromTo('.fn__ph img', { scale: 1.12 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.fn', start: 'top bottom', end: 'bottom bottom', scrub: true } });
   });
+
+  // ---- the Saturday session rail: pinned and scrubbed sideways on wide screens ----
+  mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 640px)', () => {
+    const sec = document.querySelector('[data-rail]');
+    const track = document.querySelector('[data-track]');
+    if (!sec || !track) return;
+    sec.classList.add('is-pinned');
+    const dist = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
+    const tween = gsap.to(track, {
+      x: () => -dist(), ease: 'none',
+      scrollTrigger: { trigger: sec, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1 },
+    });
+    gsap.utils.toArray('.ss__card img').forEach((img) => {
+      gsap.fromTo(img, { xPercent: -6, scale: 1.12 }, { xPercent: 6, ease: 'none', scrollTrigger: { trigger: img.parentElement, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
+    });
+    return () => sec.classList.remove('is-pinned');
+  });
+
+  // ---- smooth wheel scrolling (Lenis) only for a mouse on a big screen with motion allowed ----
+  if (matchMedia('(prefers-reduced-motion: no-preference) and (pointer: fine) and (min-width: 1024px)').matches) {
+    import('../vendor/lenis.mjs').then(({ default: Lenis }) => {
+      const lenis = new Lenis({ lerp: 0.12, anchors: true });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((t) => lenis.raf(t * 1000));
+      gsap.ticker.lagSmoothing(0);
+    });
+  }
+  document.fonts?.ready.then(() => ScrollTrigger.refresh());
 </script>

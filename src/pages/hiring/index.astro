@@ -11,7 +11,8 @@ const faq = [
 const graph = [{ '@type': 'FAQPage', '@id': 'https://www.firstintraininglv.com/hiring#faq', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
 ---
 <Base title="Southern Nevada firefighter hiring guide" description="Which written test, physical test and EMT rules each Las Vegas-area fire department uses, when they hire, and where to take the CPAT. Checked against each department's own pages." crumbs={[{ name: 'Hiring guide', path: '/hiring' }]} graph={graph}>
-  <section class="phero phero--plain">
+  <section class="phero phero--split">
+    <div class="phero__img"><img src="/img/turnout-kettlebell.webp" alt="" width="706" height="1074" fetchpriority="high" style="object-position: 50% 40%" /></div>
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Hiring guide</span></nav>
       <p class="eyebrow">Last checked {when}</p>
@@ -79,15 +80,16 @@ const graph = [{ '@type': 'FAQPage', '@id': 'https://www.firstintraininglv.com/h
   .hg-name { font-size: var(--step-3); margin: 0; }
   .hg-dl { margin: 0; display: grid; gap: 10px; }
   .hg-dl div { display: grid; grid-template-columns: 90px 1fr; gap: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
-  .hg-dl dt { font-family: var(--f-mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--steel); padding-top: 3px; }
+  .hg-dl dt { font-family: var(--f-mono); font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: var(--steel); padding-top: 3px; }
   .hg-dl dd { margin: 0; }
   .hg-cpat { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); align-items: center; }
   .hg-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
   .hg-facts li { display: grid; gap: 4px; padding: 16px 18px; background: rgba(255,255,255,.06); border-left: 6px solid var(--trim); }
-  .hg-facts b { font-family: var(--f-mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-1); font-weight: 600; }
+  .hg-facts b { font-family: var(--f-mono); font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-1); font-weight: 600; }
   .hg-note { font-size: .88rem; color: var(--steel); margin-top: var(--s4); }
   .hg-end { display: flex; flex-wrap: wrap; gap: var(--s4); align-items: center; justify-content: space-between; }
-  .hg-end h2 { margin: 0; max-width: 16ch; }
+  .hg-end h2 { margin: 0; max-width: 16ch; min-width: 0; }
+  @media (max-width: 420px) { .hg-end h2 { font-size: 8.4vw; } }
   .hg-btns { display: flex; gap: 12px; flex-wrap: wrap; }
   @media (max-width: 820px) { .hg-grid, .hg-cpat { grid-template-columns: 1fr; } }
 </style>
