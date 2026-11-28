@@ -64,6 +64,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes })
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={new URL(ogImage, site.url).href} />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/anybody-latin-500-900.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/instrument-sans-latin-400-700.woff2" crossorigin />
     {preload && <link rel="preload" as="image" href={preload} fetchpriority="high" />}
     <script is:inline>document.documentElement.classList.remove('no-js');</script>
     <script type="application/ld+json" set:html={ld} />

@@ -13,13 +13,14 @@ import Base from '../layouts/Base.astro';
       <div>
         <div data-cart-list aria-live="polite"></div>
         <div data-cart-empty hidden class="tag empty-cart">
-          <h3>Nothing in here yet</h3>
+          <h2 class="h3">Nothing in here yet</h2>
           <p>Your first group session is free. Start there, or pick a plan.</p>
           <div class="row-btns"><a class="btn" href="/events">See upcoming events</a><a class="btn btn--ghost" href="/shop">Browse the shop</a></div>
         </div>
+        <script is:inline>(function(s){var e=s.previousElementSibling;try{var c=JSON.parse(localStorage.getItem('fit.cart.v1')||'[]');e.hidden=Array.isArray(c)&&c.length>0}catch(x){e.hidden=false}})(document.currentScript)</script>
       </div>
       <aside class="tag summary" data-cart-summary hidden>
-        <h3>Summary</h3>
+        <h2 class="h3">Summary</h2>
         <dl class="sum-rows">
           <div><dt>Subtotal</dt><dd class="price" data-sub>$0.00</dd></div>
           <div><dt>Taxes &amp; fees</dt><dd>Shown at checkout</dd></div>
@@ -40,8 +41,8 @@ import Base from '../layouts/Base.astro';
     .row-btns { display: flex; gap: 12px; flex-wrap: wrap; }
     :global(.line) { display: grid; grid-template-columns: 96px 1fr auto; gap: var(--s3); align-items: center; padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
     :global(.line img) { width: 96px; height: 96px; object-fit: cover; }
-    :global(.line h4) { margin: 0 0 4px; font-size: 1.35rem; }
-    :global(.line h4 a) { text-decoration: none; }
+    :global(.line h3) { margin: 0 0 4px; font-size: 1.35rem; }
+    :global(.line h3 a) { text-decoration: none; }
     :global(.qty) { display: inline-flex; align-items: center; border: 1.5px solid var(--stone-200); background: #fff; }
     :global(.qty button) { width: 40px; height: 40px; border: 0; background: transparent; cursor: pointer; font-size: 1.2rem; }
     :global(.qty button:hover) { background: var(--concrete); }
@@ -61,7 +62,7 @@ import Base from '../layouts/Base.astro';
       list.innerHTML = items.map((i) => `
         <div class="line">
           ${i.img ? `<img src="${esc(i.img)}" alt="" width="96" height="96" loading="lazy">` : '<span></span>'}
-          <div><h4><a href="${esc(i.url)}">${esc(i.name)}</a></h4>
+          <div><h3 class="h4"><a href="${esc(i.url)}">${esc(i.name)}</a></h3>
             ${i.variant ? `<div class="mono" style="font-size:.8rem">${esc(i.variant)}</div>` : ''}
             <div class="price">${money(i.price)}${i.recurring ? ' / month' : ''}</div></div>
           <div class="end"><div class="qty" role="group" aria-label="Quantity for ${esc(i.name)}">
