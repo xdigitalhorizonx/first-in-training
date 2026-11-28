@@ -65,8 +65,10 @@ const crew = [
         <span class="hero__sub">Firefighter candidate training in Las&nbsp;Vegas</span>
       </h1>
       <div class="hero__copy">
-        <p class="eyebrow hero__eyebrow">Founded by three local firefighters</p>
-        <p class="hero__lede">Academy-style group workouts, study support and interview prep for aspiring firefighters. Saturday mornings, outdoors, with people who do the job.</p>
+        <div class="hero__intro">
+          <p class="eyebrow hero__eyebrow">Founded by three local firefighters</p>
+          <p class="hero__lede">Academy-style group workouts, study support and interview prep for aspiring firefighters. Saturday mornings, outdoors, with people who do the job.</p>
+        </div>
         <div class="hero__cta">
           <a class="btn" href="/events">First session free</a>
           <a class="btn btn--ghost" href="/ready">Am I academy-ready?</a>
@@ -296,7 +298,7 @@ const crew = [
   .hero__sub { display: block; margin-top: 18px; font-family: var(--f-body); font-style: normal; font-weight: 600; font-size: clamp(.84rem, .8rem + .2vw, .98rem); letter-spacing: .16em; line-height: 1.4; text-transform: uppercase; color: #e4e7ea; text-shadow: 0 1px 10px rgba(0,0,0,.6); }
 
   .hero__copy { grid-column: copy; grid-row: 1 / -1; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; padding-block: clamp(32px, 5vh, 64px) clamp(28px, 4vh, 48px); }
-  .hero__eyebrow { margin: 0 0 clamp(18px, 2.4vh, 28px); white-space: nowrap; }
+  .hero__eyebrow { margin: 0 0 14px; white-space: nowrap; }
   .hero__lede { font-size: clamp(1.18rem, .9rem + .72vw, 1.6rem); line-height: 1.42; color: var(--ink-3); margin: 0; max-width: 30ch; animation: fadein .8s .3s var(--ease) both; }
   .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; max-width: 420px; animation: fadein .8s .4s var(--ease) both; }
   .hero__cta .btn { flex: 1 1 100%; }
@@ -375,26 +377,24 @@ const crew = [
   .month__classhead h3 { margin: 0 0 6px; font-size: var(--step-2); }
   .month__classhead p:last-child { margin: 0; color: var(--steel); }
   .month__topics { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-  .month__topics li { font-weight: 600; padding: 14px 16px; background: var(--ground); border-left: 3px solid var(--signal); display: grid; gap: 2px; }
+  .month__topics li { font-weight: 600; padding: 14px 16px; background: var(--ground); border: 1px solid var(--line); display: grid; gap: 2px; }
   .month__more { grid-area: more; justify-self: end; white-space: nowrap; margin-bottom: 4px; }
 
   /* =========================== WAYS =========================== */
   .ways__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 var(--s3); }
-  .way { grid-row: span 6; display: grid; grid-template-rows: subgrid; row-gap: 0; background: #fff; box-shadow: var(--shadow); margin-bottom: var(--s3); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+  .way { display: flex; flex-direction: column; background: #fff; box-shadow: var(--shadow); margin-bottom: var(--s3); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
   .way:hover { transform: translateY(-6px); box-shadow: var(--shadow-lift); }
   .way__ph { aspect-ratio: 5 / 4; overflow: hidden; background: var(--ink); }
   .way__ph img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: transform .8s var(--ease); }
   .way:hover .way__ph img { transform: scale(1.05); }
-  .way__body { display: contents; }
-  .way__body > * { margin-inline: var(--s3) !important; }
-  .way__k { padding-top: var(--s3); }
+  .way__body { display: flex; flex-direction: column; flex: 1; padding: var(--s3) var(--s3) 0; }
   .way__k { margin: 0; font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--steel); }
   .way h3 { margin: 6px 0 0; font-size: clamp(1.3rem, 1.1rem + .5vw, 1.55rem); }
   .way__price { margin: 6px 0 4px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .way__price b { font-family: var(--f-display); font-style: italic; font-weight: 900; font-size: 1.5rem; font-stretch: 110%; }
   .way__price span { font-size: .85rem; color: var(--steel); }
   .way__text { margin: 0 0 var(--s3); color: var(--steel); font-size: .98rem; }
-  .way .btn { align-self: end; justify-self: start; margin-bottom: var(--s4); }
+  .way .btn { align-self: flex-start; margin: auto 0 var(--s4); }
 
   /* =========================== READY =========================== */
   .ready__in { display: grid; grid-template-columns: minmax(0, min(520px, 44%)) minmax(0, 1fr); align-items: stretch; box-shadow: var(--shadow-lift); background: #fff; }
@@ -416,7 +416,7 @@ const crew = [
   .crew__group { margin: 0; box-shadow: var(--shadow-lift); }
   .crew__group img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 40%; }
   .crew__copy h2 { max-width: 13ch; }
-  .crew__list { list-style: none; margin: var(--s4) 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); max-width: 560px; }
+  .crew__list { list-style: none; margin: var(--s4) 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
   .crew__p { display: grid; gap: 12px; min-width: 0; }
   .crew__p img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; box-shadow: var(--shadow); }
   .crew__p p { margin: 0; display: grid; gap: 4px; }
@@ -485,7 +485,7 @@ const crew = [
     .hero__copy { grid-column: 1; grid-row: 2; width: var(--wrap); margin-inline: auto; padding-block: 22px var(--s5); justify-content: flex-start; gap: 18px; }
     .hero__lede { font-size: 1.08rem; line-height: 1.5; }
     .roll { margin-top: 10px; }
-    .hero__eyebrow { margin-bottom: 0; white-space: normal; }
+    .hero__eyebrow { margin-bottom: 10px; white-space: normal; }
     .hero__cta { max-width: none; }
     .hero__lede { max-width: 40ch; }
     .hero__cta .btn { flex: 1 1 auto; }
@@ -524,7 +524,7 @@ const crew = [
     .month__class { margin-top: var(--s4); grid-template-columns: 1fr; grid-template-areas: 'head' 'topics' 'more'; }
     .month__more { justify-self: start; }
     .month__topics { grid-template-columns: 1fr; gap: 0; }
-    .month__topics li { grid-template-columns: 1fr; padding: 12px 0; background: none; border-left: 0; border-top: 1px solid var(--line); }
+    .month__topics li { grid-template-columns: 1fr; padding: 12px 0; background: none; border: 0; border-top: 1px solid var(--line); }
     .month__topics li:last-child { border-bottom: 1px solid var(--line); }
     .month__head { text-align: left; justify-items: start; }
     .month__head h2 { max-width: none; }
@@ -532,11 +532,9 @@ const crew = [
   }
   @media (max-width: 560px) {
     .ways__grid { grid-template-columns: 1fr; }
-    .way { grid-row: auto; grid-template-rows: none; grid-template-columns: 38% 1fr; margin-bottom: 14px; }
+    .way { display: grid; grid-template-columns: 38% 1fr; margin-bottom: 14px; }
     .way__ph { aspect-ratio: auto; height: 100%; }
     .way__body { display: flex; flex-direction: column; gap: 4px; padding: var(--s3) var(--s2) var(--s3); }
-    .way__body > * { margin-inline: 0 !important; }
-    .way__k { padding-top: 0; }
     .way .btn { align-self: flex-start; margin: auto 0 0; }
     .way__text { font-size: .92rem; }
     .crew__list { gap: 10px; }
