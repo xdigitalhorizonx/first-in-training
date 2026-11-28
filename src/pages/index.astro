@@ -3,331 +3,721 @@ import Base from '../layouts/Base.astro';
 import { products, money, sessionInfo, upcomingSessions } from '../data/products.js';
 import { depts, lvfrStandards } from '../data/hiring.js';
 import { faqFit, faqHiring, faqSchema } from '../data/faq.js';
+import iCal from 'lucide-static/icons/calendar-days.svg?raw';
+import iTimer from 'lucide-static/icons/timer.svg?raw';
+import iTag from 'lucide-static/icons/tag.svg?raw';
+import iBook from 'lucide-static/icons/book-open.svg?raw';
+import iDrop from 'lucide-static/icons/droplets.svg?raw';
+import iHand from 'lucide-static/icons/hand.svg?raw';
+import iSun from 'lucide-static/icons/sun.svg?raw';
+import iShirt from 'lucide-static/icons/shirt.svg?raw';
+
+const ic = (raw) => raw.replace(/<!--[\s\S]*?-->/, '').replace('<svg', '<svg aria-hidden="true" focusable="false"');
 const faq = [faqFit[0], faqFit[1], faqHiring[0], faqFit[2], faqFit[3]];
-const gallery = [
-  ['turnout-kettlebell', 'Kettlebell work in full turnout gear'],
-  ['hose-roll-drill', 'Hose handling in a weight vest'],
-  ['stair-run', 'Stair runs above the ballfields'],
-  ['hose-carry-stairs', 'Hose carry and vest climbs'],
-  ['ground-drill', 'Ground drills'],
-  ['coach-briefing', 'Briefing before the next round'],
-  ['pushup', 'Push-ups on the pad'],
-  ['farmer-carry', 'Farmer carries'],
-];
 const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const show = (st, v) => (st.unit === 'm:ss' ? fmt(v) : `${v} ${st.unit}`);
+// Share of the academy standard that the hiring standard represents (the bar in the range card)
+const share = (st) => Math.round((st.better === 'higher' ? st.hire / st.academy : st.academy / st.hire) * 100);
+const [membership, plan, oneOnOne] = products;
+
+const physical = {
+  'las-vegas-fire-rescue': 'Own physical assessment',
+  'clark-county-fire': 'Candidate Ability Test (CAT)',
+  'henderson-fire': 'CPAT, 10:20 limit',
+  'north-las-vegas-fire': 'CPAT, valid for a year',
+};
+
+const written = {
+  'las-vegas-fire-rescue': 'NTN written exam',
+  'clark-county-fire': 'PSA online assessment',
+  'henderson-fire': 'NTN written exam',
+  'north-las-vegas-fire': 'NTN written exam',
+};
+
+const kit = [
+  { k: 'Drop in', name: 'Group session', price: money(sessionInfo.price), per: 'per session', text: 'Two hours of academy-style training outdoors in a Las Vegas park. Your first session is free.', href: '/events', cta: 'See dates', img: 'hose-roll-drill', alt: 'A candidate in a weight vest working a length of yellow fire hose at a park session', pos: '50% 62%' },
+  { k: membership.kicker, name: membership.name, price: money(membership.price), per: 'per month', text: membership.short, href: `/shop/${membership.slug}`, cta: 'Join', img: 'group-majestic-park', alt: 'A large F.I.T. group gathered under the Majestic Park arch after a session', pos: '50% 40%' },
+  { k: plan.kicker, name: plan.name, price: `From ${money(plan.price)}`, per: '', text: plan.short, href: `/shop/${plan.slug}`, cta: 'Details', img: 'farmer-carry', alt: 'A candidate doing a farmer carry with two water jugs across a park lot', pos: '50% 55%' },
+  { k: oneOnOne.kicker, name: oneOnOne.name, price: money(oneOnOne.price), per: 'per hour', text: oneOnOne.short, href: `/shop/${oneOnOne.slug}`, cta: 'Details', img: 'coach-grey', alt: 'A F.I.T. coach standing at the top of the park stairs between rounds', pos: '50% 30%' },
+];
+
+const log = [
+  ['hose-carry-stairs', 'Hose carry and vest climbs', 'Two candidates on the park stairs, one carrying rolled hose over the shoulders'],
+  ['pushup', 'Push-ups on the pad', 'A candidate doing push-ups on the asphalt next to a kettlebell'],
+  ['ground-drill', 'Ground drills', 'A candidate lying flat on the pad during a ground drill, kettlebells nearby'],
+];
+
+const crew = [
+  ['nicholas-deluca', 'Nicholas Deluca', '44% 42%'],
+  ['jimi-vargas', 'Jimi Vargas', '34% 46%'],
+  ['phillip-shamburger', 'Phillip Shamburger', '56% 38%'],
+];
+
+const sections = [
+  ['orders', 'Orders'],
+  ['spec', 'Spec sheet'],
+  ['range', 'Range card'],
+  ['kit', 'Kit'],
+  ['log', 'Field log'],
+  ['objective', 'Objective'],
+  ['roster', 'Roster'],
+  ['qa', 'Q&A'],
+];
 ---
-<Base title="First in Training (F.I.T.) | Firefighter candidate prep in Las Vegas" description="Academy-style group workouts, study and interview prep for aspiring firefighters in Las Vegas, run by three local firefighters. Your first session is free." path="/" graph={[faqSchema('https://www.firstintraininglv.com/#faq', faq)]} preload="/img/turnout-kettlebell.webp">
-  <!-- HERO -->
-  <section class="hero bg-concrete grain">
-    <div class="wrap hero__in">
-      <div class="hero__copy">
-        <p class="eyebrow" data-h>Las Vegas · founded by 3 local firefighters</p>
-        <h1 class="hero__h" data-h>Show up to the academy <span class="red">already</span> <span class="hero__u">a firefighter.</span></h1>
-        <p class="lede" data-h>Academy-style group workouts, study support and interview prep for aspiring firefighters. Train outdoors with people who do the job.</p>
-        <div class="hero__cta" data-h>
-          <a class="btn" href="/events">First session free</a>
-          <a class="btn btn--ghost" href="/ready">Am I academy-ready?</a>
+<Base
+  title="First in Training (F.I.T.) | Firefighter candidate prep in Las Vegas"
+  description="Academy-style group workouts, study and interview prep for aspiring firefighters in Las Vegas, run by three local firefighters. Your first session is free."
+  path="/"
+  graph={[faqSchema('https://www.firstintraininglv.com/#faq', faq)]}
+  preload="/img/turnout-kettlebell.webp"
+  preloadSrcset="/img/turnout-kettlebell-480.webp 480w, /img/turnout-kettlebell.webp 706w"
+  preloadSizes="(max-width: 900px) 100vw, 33vw"
+>
+  <script is:inline>
+    (function () {
+      var r = document.documentElement;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      r.classList.add('motion');
+      // Safety net: if the motion script never boots, nothing stays hidden.
+      setTimeout(function () { if (!r.classList.contains('motion-ready')) r.classList.remove('motion'); }, 2500);
+      addEventListener('error', function () { r.classList.add('motion-off'); });
+    })();
+  </script>
+  <!-- ============ HERO ============ -->
+  <section class="hero" aria-labelledby="hero-h" data-fab-hide>
+    <div class="hero__copy">
+      <div class="hero__topo" aria-hidden="true"></div>
+      <div class="hero__in">
+        <h1 id="hero-h" class="hero__h">
+          <span class="hero__kicker" data-hi>Firefighter candidate prep · Las Vegas, NV</span>
+          <span class="hl hl--a" data-hl><span>Your</span> <span>academy</span></span>
+          <span class="hl" data-hl>starts</span>
+          <span class="hl hl--x" data-hl>Saturday.</span>
+        </h1>
+        <p class="hero__lede" data-hi>Academy-style group workouts, study support and interview prep for aspiring firefighters.<span class="hero__more"> Two hours outdoors in Las Vegas parks, with a crew founded by three local firefighters.</span></p>
+        <div class="hero__cta" data-hi>
+          <a class="btn" href="/events">Claim your free session</a>
+          <a class="btn btn--ghost btn--noarrow" href="/ready">Am I academy-ready?</a>
         </div>
-        <ul class="hero__facts" data-h>
-          <li><b class="mono">{money(sessionInfo.price)}</b><span>group session</span></li>
-          <li><b class="mono">{money(products[0].price)}/mo</b><span>membership</span></li>
-          <li><b class="mono">{money(products[2].price)}/hr</b><span>1:1 training</span></li>
+      </div>
+    </div>
+    <figure class="hero__photo hero__photo--a">
+      <img src="/img/turnout-kettlebell.webp" srcset="/img/turnout-kettlebell-480.webp 480w, /img/turnout-kettlebell.webp 706w" sizes="(max-width: 900px) 100vw, 33vw" alt="A candidate in full turnout gear swinging a kettlebell overhead at an outdoor F.I.T. session, desert mountains behind" width="706" height="1074" fetchpriority="high" decoding="async" />
+    </figure>
+    <figure class="hero__photo hero__photo--b">
+      <img src="/img/stair-rail-480.webp" srcset="/img/stair-rail-480.webp 480w, /img/stair-rail.webp 706w" sizes="24vw" alt="Candidates doing step-ups and rail work on the park stairs at a F.I.T. session" width="706" height="1039" decoding="async" />
+    </figure>
+    <div class="hero__tag" data-hi>
+      <span class="wtab">Run by firefighters</span>
+      <p class="hero__tag-t">Founded by three local firefighters: Nicholas Deluca, Jimi Vargas and Phillip Shamburger.</p>
+    </div>
+    <ul class="hero__strip" aria-label="Session basics">
+      <li><Fragment set:html={ic(iCal)} /><span><b>Saturday mornings</b>Las Vegas parks</span></li>
+      <li><Fragment set:html={ic(iTimer)} /><span><b>2-hour sessions</b>Academy-style, outdoors</span></li>
+      <li><Fragment set:html={ic(iTag)} /><span><b>{money(sessionInfo.price)} a session</b>Your first one is free</span></li>
+      <li><Fragment set:html={ic(iBook)} /><span><b>1 classroom session</b>Every month</span></li>
+    </ul>
+  </section>
+
+  <!-- ============ FIELD MANUAL ============ -->
+  <div class="manual">
+    <aside class="rail" aria-label="On this page">
+      <div class="rail__in">
+        <p class="rail__k">Field manual</p>
+        <nav>
+          <ol class="rail__list">
+            {sections.map(([id, name]) => <li><a href={`#${id}`} data-rail={id}>{name}</a></li>)}
+          </ol>
+        </nav>
+        <div class="rail__meta">
+          <span class="rail__track" aria-hidden="true"><i data-rail-progress></i></span>
+          <p>Las Vegas, NV<br /><span class="nowrap">36.17° N 115.14° W</span></p>
+          <a class="btn btn--sm" href="/events">First session free</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="manual__body">
+      <!-- ORDERS -->
+      <section class="m-sec bg-concrete" id="orders" aria-labelledby="orders-h">
+        <div class="m-in orders">
+          <figure class="orders__ph ph" data-rv>
+            <img src="/img/coach-briefing.webp" srcset="/img/coach-briefing-480.webp 480w, /img/coach-briefing.webp 706w" sizes="(max-width: 760px) 92vw, 380px" alt="A F.I.T. coach briefing candidates between rounds at a park session" width="706" height="1039" loading="lazy" decoding="async" />
+            <figcaption>Briefing before the next round</figcaption>
+          </figure>
+          <div class="orders__copy">
+            <p class="label" data-rv>Orders</p>
+            <h2 id="orders-h" data-rv>One month, one full training cycle.</h2>
+            <p class="lede" data-rv>Guidance, accountability and a crew that shows up with you. Every month there are 3 to 4 group sessions and 1 classroom session.</p>
+            <ol class="cycle" data-rv-group>
+              <li class="cycle__i">
+                <span class="cycle__q">3 to 4</span>
+                <div><h3>Group sessions</h3><p>{sessionInfo.what} Hose, stairs, kettlebells and carries, Saturday mornings in Las Vegas parks.</p></div>
+              </li>
+              <li class="cycle__i">
+                <span class="cycle__q">1</span>
+                <div><h3>Classroom session</h3><p>Interview prep, personal training and fitness, nutrition, fire science and EMS.</p></div>
+              </li>
+              <li class="cycle__i">
+                <span class="cycle__q">1:1</span>
+                <div><h3>When you need it</h3><p>Study sessions, personal training and personalized programs, booked with the trainer you choose.</p></div>
+              </li>
+            </ol>
+            <a class="link-arrow" href="/training" data-rv>How training works <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- SPEC SHEET -->
+      <section class="m-sec bg-field" id="spec" aria-labelledby="spec-h">
+        <div class="m-in">
+          <div class="m-head">
+            <div>
+              <p class="label" data-rv>Spec sheet</p>
+              <h2 id="spec-h" data-rv>Las Vegas Fire &amp; Rescue doesn't use the CPAT.</h2>
+            </div>
+            <p class="lede" data-rv>Every department in the valley runs its own physical test. Train for the wrong one and you find out on test day.</p>
+          </div>
+          <ul class="spec" data-rv-group>
+            {depts.map((d) => (
+              <li class={`dossier ${d.cpat ? '' : 'dossier--no'} ${d.short === 'LVFR' ? 'dossier--key' : ''}`}>
+                {d.short === 'LVFR' && <span class="wtab">Key difference</span>}
+                <div class="dossier__top">
+                  <h3><abbr title={d.name}>{d.short}</abbr></h3>
+                  <span class={`stamp ${d.cpat ? 'stamp--yes' : ''}`}>{d.cpat ? 'CPAT required' : 'No CPAT'}</span>
+                </div>
+                <p class="dossier__name">{d.name}</p>
+                <dl class="dossier__dl">
+                  <div><dt>Physical test</dt><dd>{physical[d.slug]}</dd></div>
+                  <div><dt>Written</dt><dd>{written[d.slug]}</dd></div>
+                </dl>
+                <a class="link-arrow" href={`/hiring/${d.slug}`}>What {d.short} tests <span aria-hidden="true">→</span></a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- RANGE CARD -->
+      <section class="m-sec bg-paper" id="range" aria-labelledby="range-h">
+        <div class="m-in range">
+          <div class="range__copy">
+            <p class="label" data-rv>Range card</p>
+            <h2 id="range-h" data-rv>Would you pass LVFR's physical today?</h2>
+            <p class="lede" data-rv>LVFR tests six events. The academy standard you're held to from day one is tougher than the hiring test, so train for the second number.</p>
+            <div class="range__cta" data-rv>
+              <a class="btn" href="/ready">Check my numbers</a>
+              <span class="range__note">Free 2-minute check · nothing leaves your browser</span>
+            </div>
+          </div>
+          <div class="rcard" data-rv>
+            <div class="rcard__head" aria-hidden="true"><span>Event</span><span>Hiring</span><span>Academy</span></div>
+            <table class="rcard__t">
+              <caption class="sr-only">LVFR hiring and academy fitness standards</caption>
+              <thead class="sr-only"><tr><th scope="col">Event</th><th scope="col">Hiring</th><th scope="col">Academy</th></tr></thead>
+              <tbody>
+                {lvfrStandards.map((st) => (
+                  <tr style={`--v:${share(st)}`}>
+                    <th scope="row">{st.label.replace(/(\d) /g, '$1\u00a0').split(' ').map((w, i) => <>{i ? ' ' : ''}<span class="nowrap">{w}</span></>)}</th>
+                    <td>{show(st, st.hire)}</td>
+                    <td class="rcard__ac">{show(st, st.academy)}</td>
+                    <td class="rcard__bar" aria-hidden="true"><span><i></i></span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p class="rcard__key"><span class="rcard__sw" aria-hidden="true"></span>Bar: the hiring standard as a share of the academy standard.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- KIT -->
+      <section class="m-sec bg-sand" id="kit" aria-labelledby="kit-h">
+        <div class="m-in">
+          <div class="m-head">
+            <div>
+              <p class="label" data-rv>Kit</p>
+              <h2 id="kit-h" data-rv>Four ways to train with F.I.T.</h2>
+            </div>
+            <a class="link-arrow" href="/shop" data-rv>See the shop <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="kit" data-rv-group>
+            {kit.map((c) => (
+              <article class="kitc">
+                <div class="kitc__ph">
+                  <img src={`/img/${c.img}-480.webp`} srcset={`/img/${c.img}-480.webp 480w, /img/${c.img}.webp 706w`} sizes="(max-width: 760px) 92vw, 480px" alt={c.alt} width="480" height="706" loading="lazy" decoding="async" style={`object-position:${c.pos}`} />
+                  <span class="wtab">{c.k}</span>
+                </div>
+                <div class="kitc__body">
+                  <h3>{c.name}</h3>
+                  <p class="kitc__price"><b>{c.price}</b>{c.per && <span> {c.per}</span>}</p>
+                  <p class="kitc__t">{c.text}</p>
+                  <a class="btn btn--dark btn--sm" href={c.href}>{c.cta} <span class="sr-only">: {c.name}</span></a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- FIELD LOG -->
+      <section class="m-sec bg-sage" id="log" aria-labelledby="log-h">
+        <div class="m-in">
+          <div class="m-head">
+            <div>
+              <p class="label" data-rv>Field log</p>
+              <h2 id="log-h" data-rv>Real sessions. No studio.</h2>
+            </div>
+            <p class="lede" data-rv>Every photo here is from a F.I.T. session: the drills you'll actually run, in the parks where you'll run them.</p>
+          </div>
+          <ul class="flog" data-rv-group>
+            {log.map(([f, cap, alt, pos]) => (
+              <li>
+                <figure>
+                  <span class="flog__ph"><img src={`/img/${f}-480.webp`} srcset={`/img/${f}-480.webp 480w, /img/${f}.webp 706w`} sizes="(max-width: 760px) 46vw, 260px" alt={alt} width="480" height="706" loading="lazy" decoding="async" style={pos ? `object-position:${pos}` : undefined} /></span>
+                  <figcaption>{cap}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+          <a class="link-arrow flog__more" href="/gallery" data-rv>Open the gallery <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+
+      <!-- OBJECTIVE -->
+      <section class="m-sec bg-soot" id="objective" aria-labelledby="obj-h">
+        <div class="m-in obj">
+          <figure class="obj__ph ph" data-rv>
+            <img src="/img/lvfr-paramedic-600.webp" srcset="/img/lvfr-paramedic-600.webp 600w, /img/lvfr-paramedic.webp 917w" sizes="(max-width: 760px) 92vw, 400px" alt="Black and white portrait of a Las Vegas Fire &amp; Rescue paramedic in turnout gear and an HR44 helmet, standing in front of a fire engine" width="917" height="1464" loading="lazy" decoding="async" />
+          </figure>
+          <div class="obj__copy">
+            <p class="label" data-rv>Objective</p>
+            <h2 id="obj-h" class="obj__h" data-rv>Earn the helmet.</h2>
+            <p class="lede" data-rv>Every session points at one day: your first shift on a Las Vegas valley crew. F.I.T. trains you for the test, the academy and the job after it.</p>
+            <ul class="obj__list" data-rv-group>
+              <li><b>The test</b><span>Physical and written prep for the department you're applying to.</span></li>
+              <li><b>The academy</b><span>Train to the academy standard, not just the hiring cutoff.</span></li>
+              <li><b>The interview</b><span>Mock interviews and a monthly classroom session.</span></li>
+            </ul>
+            <a class="btn" href="/events" data-rv>Start with a free session</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROSTER -->
+      <section class="m-sec bg-paper" id="roster" aria-labelledby="roster-h">
+        <div class="m-in roster">
+          <div class="roster__copy">
+            <p class="label" data-rv>Roster</p>
+            <h2 id="roster-h" data-rv>Founded by three local firefighters.</h2>
+            <p class="lede" data-rv>F.I.T. gives candidates the guidance, accountability and supportive community they need to show up prepared and take their next step toward serving others.</p>
+            <a class="link-arrow" href="/about" data-rv>Meet the crew <span aria-hidden="true">→</span></a>
+          </div>
+          <figure class="roster__ph ph" data-rv>
+            <img src="/img/founders-majestic-park.webp" srcset="/img/founders-majestic-park-480.webp 480w, /img/founders-majestic-park.webp 863w" sizes="(max-width: 760px) 92vw, 420px" alt="The three F.I.T. founders standing together under the Majestic Park arch" width="863" height="1266" loading="lazy" decoding="async" />
+            <figcaption>Majestic Park, Las Vegas</figcaption>
+          </figure>
+            <ul class="crew" data-rv-group>
+              {crew.map(([f, n, fp]) => (
+                <li class="crew__c">
+                  <span class="crew__ph" style={`--fp:${fp}`}><img src={`/img/${f}.webp`} alt="" width="465" height="461" loading="lazy" decoding="async" /></span>
+                  <span class="crew__txt"><span class="crew__n">{n}</span><span class="crew__r">Founder</span></span>
+                </li>
+              ))}
+            </ul>
+        </div>
+      </section>
+
+      <!-- Q&A -->
+      <section class="m-sec bg-sand" id="qa" aria-labelledby="qa-h">
+        <div class="m-in qa">
+          <div>
+            <p class="label" data-rv>Q&amp;A</p>
+            <h2 id="qa-h" data-rv>Before your first session.</h2>
+            <p class="lede" data-rv>Straight answers from the crew. Still unsure? Send us a message.</p>
+            <a class="link-arrow" href="/faq" data-rv>All questions <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="faq" data-faq data-rv>{faq.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ MUSTER (final CTA) ============ -->
+  <section class="muster on-photo" aria-labelledby="muster-h" data-fab-hide>
+    <div class="muster__img" aria-hidden="true"><img src="/img/stair-run.webp" alt="" width="706" height="1074" loading="lazy" decoding="async" /></div>
+    <div class="wrap muster__in">
+      <div class="muster__copy">
+        <p class="label" data-rv>Muster point</p>
+        <h2 id="muster-h" data-rv>Your first session is on us.</h2>
+        <p class="lede" data-rv>{upcomingSessions.length ? 'Pick a date, sign the waiver and show up ready to work.' : 'New dates go up on the events page. Sign the waiver and show up ready to work.'}</p>
+        <div class="hero__cta" data-rv>
+          <a class="btn" href="/events">See upcoming sessions</a>
+          <a class="btn btn--ghost btn--noarrow" href="/contact">Ask a question</a>
+        </div>
+      </div>
+      <div class="pack" data-rv>
+        <p class="pack__k">Pack list</p>
+        <ul>
+          <li><Fragment set:html={ic(iDrop)} />Water</li>
+          <li><Fragment set:html={ic(iHand)} />Work gloves</li>
+          <li><Fragment set:html={ic(iSun)} />Sunscreen</li>
+          <li><Fragment set:html={ic(iShirt)} />Workout gear <small>(turnouts are fine)</small></li>
         </ul>
-      </div>
-      <div class="hero__art" aria-hidden="false">
-        <figure class="hero__big" data-art>
-          <img src="/img/turnout-kettlebell.webp" srcset="/img/turnout-kettlebell-480.webp 480w, /img/turnout-kettlebell.webp 706w" sizes="(max-width: 900px) 70vw, 420px" alt="A candidate in full turnout gear swinging a kettlebell overhead at an outdoor F.I.T. session" width="706" height="1074" fetchpriority="high" />
-        </figure>
-        <figure class="hero__small tag" data-art>
-          <img src="/img/founders-majestic-park-480.webp" alt="F.I.T. coaches standing together under the Majestic Park arch" width="480" height="704" loading="eager" />
-          <figcaption><span class="mono">The crew</span>Run by local firefighters</figcaption>
-        </figure>
-        <div class="hero__stamp" data-art><span>First</span><b>session</b><span>free</span></div>
-      </div>
-    </div>
-  </section>
-  <div class="trim"></div>
-
-  <!-- WHICH TEST -->
-  <section class="section bg-soot test">
-    <div class="wrap">
-      <div class="test__head">
-        <div>
-          <p class="eyebrow">Know your test</p>
-          <h2>Las Vegas Fire doesn't use the CPAT.</h2>
-        </div>
-        <p class="lede">Every department in the valley runs its own process. Train for the wrong one and you'll find out on test day.</p>
-      </div>
-      <ol class="test__grid">
-        {depts.map((d, i) => (
-          <li class="test__item rv">
-            <span class="test__n mono">0{i + 1}</span>
-            <h3>{d.short}</h3>
-            <p>{d.name}</p>
-            <p class="test__phys">{d.cpat ? 'CPAT required' : d.short === 'LVFR' ? 'Own physical assessment' : 'Candidate Ability Test'}</p>
-            <a class="link-arrow" href={`/hiring/${d.slug}`}>What they test <span aria-hidden="true">→</span></a>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <!-- MONTH -->
-  <section class="section bg-paper month">
-    <div class="wrap month__in">
-      <div class="month__copy">
-        <p class="eyebrow">What you get</p>
-        <h2>A month with F.I.T.</h2>
-        <p class="lede">Guidance, accountability and a crew that shows up with you. Every month there are 3 to 4 group sessions and 1 classroom session.</p>
-        <a class="link-arrow" href="/training">How training works <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="month__board">
-        <div class="month__card rv"><span class="chip">Group</span><h3>Academy-style workouts</h3><p>{sessionInfo.what} Hose, stairs, kettlebells, carries. Saturday mornings in Las Vegas parks.</p><span class="mono month__x">× 3 to 4</span></div>
-        <div class="month__card month__card--class rv"><span class="chip chip--gold">Classroom</span><h3>One classroom session</h3><p>Interview preparation, personal training and fitness, nutrition coaching, fire science and EMS topics.</p><span class="mono month__x">× 1</span></div>
-        <div class="month__card month__card--one rv"><span class="chip chip--line">Any time</span><h3>1:1 when you need it</h3><p>Study sessions, personal training and personalized programs, booked with the trainer you choose.</p><span class="mono month__x">{money(products[2].price)}/hr</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- GALLERY -->
-  <section class="gal bg-engine grain" aria-labelledby="gal-h">
-    <div class="wrap gal__head">
-      <div><p class="eyebrow">Real sessions</p><h2 id="gal-h">This is the work.</h2></div>
-      <p class="lede">Every photo is from a F.I.T. session. No stock, no studio.</p>
-    </div>
-    <div class="gal__track" data-gal tabindex="0" aria-label="Session photos, scroll sideways">
-      {gallery.map(([f, c], i) => (
-        <figure class={`gal__item ${i % 2 ? 'gal__item--low' : ''}`}>
-          <img src={`/img/${f}-480.webp`} alt={c} width="480" height="720" loading="lazy" />
-          <figcaption>{c}</figcaption>
-        </figure>
-      ))}
-    </div>
-  </section>
-
-  <!-- PROGRAMS -->
-  <section class="section bg-nomex grain progs">
-    <div class="wrap">
-      <div class="progs__head">
-        <div><p class="eyebrow">Ways to train</p><h2>Pick your pace.</h2></div>
-        <a class="link-arrow" href="/shop">See the shop <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="progs__grid">
-        <article class="tag prog rv">
-          <span class="tag__stripe"></span>
-          <p class="mono prog__k">Drop in</p>
-          <h3>Group session</h3>
-          <p class="price">{money(sessionInfo.price)} <small>per session</small></p>
-          <p>Two hours of academy-style training. Your first one is free.</p>
-          <a class="btn btn--dark btn--sm" href="/events">See dates</a>
-        </article>
-        {products.map((p) => (
-          <article class={`tag prog rv ${p.id === 'monthly-membership' ? 'prog--hot' : ''}`}>
-            <span class="tag__stripe"></span>
-            <p class="mono prog__k">{p.kicker}</p>
-            <h3>{p.name}</h3>
-            <p class="price">{p.variants ? `From ${money(p.price)}` : money(p.price)} <small>{p.recurring ? 'per month' : p.unit ? 'per hour' : ''}</small></p>
-            <p>{p.short}</p>
-            <a class={`btn btn--sm ${p.id === 'monthly-membership' ? '' : 'btn--dark'}`} href={`/shop/${p.slug}`}>{p.recurring ? 'Join' : 'Details'}</a>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- GOAL -->
-  <section class="section bg-soot goal">
-    <div class="wrap goal__in">
-      <figure class="goal__ph rv"><img src="/img/lvfr-paramedic-600.webp" srcset="/img/lvfr-paramedic-600.webp 600w, /img/lvfr-paramedic.webp 917w" sizes="(max-width: 760px) 92vw, 420px" alt="A Las Vegas Fire &amp; Rescue paramedic in turnout gear and an HR44 helmet, standing in front of a fire engine" width="917" height="1464" loading="lazy" /></figure>
-      <div class="goal__copy">
-        <p class="eyebrow">The goal</p>
-        <h2>Earn the helmet.</h2>
-        <p class="lede">Every session at F.I.T. points at one day: your first shift on a Las Vegas valley crew. We train you for the test, the academy and the job after it.</p>
-        <a class="btn" href="/events">Start with a free session</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- READY -->
-  <section class="section bg-concrete ready">
-    <div class="wrap ready__in">
-      <div>
-        <p class="eyebrow">Free 2-minute check</p>
-        <h2>Would you pass LVFR's physical today?</h2>
-        <p class="lede">Put in your numbers and see where you stand against the hiring test and the tougher academy standard you're tested on from day one.</p>
-        <a class="btn" href="/ready">Check my numbers</a>
-      </div>
-      <div class="ready__gauge rv" role="table" aria-label="LVFR hiring and academy standards">
-        <div class="ready__row ready__row--h" role="row"><span role="columnheader">Event</span><span role="columnheader">Hiring</span><span role="columnheader">Academy</span></div>
-        {lvfrStandards.map((s) => (
-          <div class="ready__row" role="row"><span role="cell">{s.label}</span><span role="cell" class="mono">{s.unit === 'm:ss' ? fmt(s.hire) : `${s.hire} ${s.unit}`}</span><span role="cell" class="mono red">{s.unit === 'm:ss' ? fmt(s.academy) : `${s.academy} ${s.unit}`}</span></div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- CREW -->
-  <section class="section bg-paper crew">
-    <div class="wrap crew__in">
-      <div class="crew__copy">
-        <p class="eyebrow">Our why</p>
-        <h2>Built by firefighters who remember the climb.</h2>
-        <p class="lede">F.I.T. gives candidates the guidance, accountability and supportive community they need to show up prepared, and take their next step toward serving others.</p>
-        <a class="link-arrow" href="/about">Meet the crew <span aria-hidden="true">→</span></a>
-      </div>
-      <ul class="crew__list">
-        {[['nicholas-deluca', 'Nicholas Deluca', '44% 46%'], ['jimi-vargas', 'Jimi Vargas', '35% 46%'], ['phillip-shamburger', 'Phillip Shamburger', '57% 46%']].map(([f, n, fp]) => (
-          <li class="crew__p rv"><span class="crew__ph" style={`--fp:${fp}`}><img src={`/img/${f}.webp`} alt="" width="465" height="461" loading="lazy" /></span><span>{n}</span></li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="section bg-concrete">
-    <div class="wrap faqwrap">
-      <div><p class="eyebrow">Straight answers</p><h2>Before your first session</h2><a class="link-arrow" href="/faq">All questions <span aria-hidden="true">→</span></a></div>
-      <div class="faq" data-faq>{faq.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}</div>
-    </div>
-  </section>
-
-  <!-- FINAL -->
-  <section class="section bg-engine grain final">
-    <div class="wrap final__in">
-      <h2>Your first session is on us.</h2>
-      <div>
-        <p class="lede">{upcomingSessions.length ? 'Pick a date and bring water, work gloves and sunscreen.' : 'New dates are posted on the events page. Bring water, work gloves and sunscreen.'}</p>
-        <div class="hero__cta"><a class="btn btn--gold" href="/events">See upcoming sessions</a><a class="btn btn--ghost" href="/contact">Ask a question</a></div>
       </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .goal__in { display: grid; grid-template-columns: minmax(0, 420px) 1fr; gap: var(--s6); align-items: center; }
-  .goal__ph { margin: 0; clip-path: polygon(0 0, 100% 0, 100% 92%, 88% 100%, 0 100%); }
-  .goal__ph img { display: block; width: 100%; height: auto; }
-  .goal h2 { font-size: var(--step-4); }
-  @media (max-width: 760px) { .goal__in { grid-template-columns: 1fr; gap: var(--s4); } .goal__ph { max-width: 420px; } }
-
-  .hero { padding-block: clamp(40px, 6vw, 88px) clamp(56px, 7vw, 110px); overflow: hidden; }
-  .hero__in { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
-  .hero__h { font-size: clamp(3.1rem, 1.6rem + 5.4vw, 7rem); max-width: 11ch; }
-  .hero__u { background: linear-gradient(180deg, transparent 72%, var(--trim) 72% 88%, transparent 88%); }
+  /* ================= HERO ================= */
+  .hero { position: relative; display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 32fr) minmax(0, 23fr); grid-template-rows: 1fr auto; min-height: clamp(640px, calc(100svh - 72px), 960px); background: radial-gradient(1000px 700px at 8% 12%, var(--field-600), transparent 70%), var(--field-700); color: var(--sand-50); overflow: hidden; isolation: isolate; }
+  .hero__copy { grid-column: 1; grid-row: 1; position: relative; display: flex; align-items: center; overflow: hidden; }
+  .hero__topo { position: absolute; inset: -80px 0 -80px; background: var(--topo) 20% 30% / 1300px auto; opacity: .5; pointer-events: none; z-index: -1; will-change: transform; }
+  .hero__copy::after { content: ''; position: absolute; inset: 0; background-image: var(--noise); opacity: .08; mix-blend-mode: soft-light; pointer-events: none; z-index: -1; }
+  .hero__in { container-type: inline-size; width: 100%; padding: clamp(48px, 6vw, 96px) clamp(28px, 4vw, 64px) clamp(56px, 6vw, 96px) max(clamp(20px, 5vw, 88px), calc((100vw - 1640px) / 2 + 40px)); }
+  .hero__h { margin: 0; font-size: min(13.6cqi, 6.6rem); line-height: .93; letter-spacing: -.015em; color: var(--sand-50); text-shadow: 0 2px 24px rgba(10, 14, 9, .45); }
+  .hero__kicker { display: flex; align-items: center; gap: .7em; font-family: var(--f-body); font-size: .8rem; line-height: 1.3; font-weight: 700; letter-spacing: .16em; color: var(--sage-200); margin-bottom: clamp(18px, 2.4vw, 30px); text-shadow: none; }
+  .hero__kicker::before { content: ''; width: 34px; height: 4px; background: var(--hivis); flex: none; }
+  .hl { display: block; }
+  .hl--a > span { display: block; }
+  .hl--x { color: var(--hivis); }
+  .hero__lede { margin: clamp(22px, 2.6vw, 34px) 0 0; font-size: var(--step-1); line-height: 1.5; color: var(--sage-200); max-width: 46ch; }
   .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--s4); }
-  .hero__facts { list-style: none; padding: 0; margin: var(--s5) 0 0; display: flex; flex-wrap: wrap; gap: 0; border-top: 2px solid var(--soot); max-width: 560px; }
-  .hero__facts li { flex: 1 1 140px; padding: 14px 16px 0 0; display: grid; gap: 2px; }
-  .hero__facts li + li { border-left: 1px solid var(--line); padding-left: 16px; }
-  .hero__facts b { font-size: 1.3rem; }
-  .hero__facts span { font-size: .85rem; color: var(--steel); }
-  .hero__art { position: relative; min-height: 560px; }
-  .hero__big { margin: 0; position: absolute; right: 0; top: 0; width: 78%; clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px)); box-shadow: var(--shadow); }
-  .hero__big img { width: 100%; aspect-ratio: 706 / 1000; object-fit: cover; }
-  .hero__small { position: absolute; left: 0; bottom: -10px; width: 46%; padding: 10px 10px 14px; transform: rotate(-4deg); }
-  .hero__small img { aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 25%; width: 100%; }
-  .hero__small figcaption { font-weight: 700; font-size: .95rem; padding-top: 10px; display: grid; }
-  .hero__small figcaption .mono { font-size: .64rem; letter-spacing: .12em; text-transform: uppercase; color: var(--engine); }
-  .hero__stamp { position: absolute; right: -8px; bottom: 60px; width: 118px; height: 118px; border-radius: 50%; background: var(--gold-leaf); display: grid; place-content: center; text-align: center; transform: rotate(12deg); box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); font-family: var(--f-display); text-transform: uppercase; line-height: .9; color: var(--soot); }
-  .hero__stamp span { font-size: .9rem; font-weight: 700; letter-spacing: .12em; }
-  .hero__stamp b { font-size: 1.6rem; font-weight: 900; }
+  .hero__cta .btn--ghost { color: var(--sand-50); }
 
-  .test__head { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--s5); align-items: end; margin-bottom: var(--s5); }
-  .test__head h2 { margin: 0; max-width: 14ch; }
-  .test__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; background: rgba(255,255,255,.12); }
-  .test__item { background: var(--soot); padding: var(--s4) var(--s3); display: grid; gap: 6px; align-content: start; }
-  .test__item h3 { font-size: var(--step-4); margin: 0; color: #fff; }
-  .test__item p { margin: 0; color: #c3c6c0; font-size: .95rem; }
-  .test__n { color: var(--trim); font-size: .75rem; }
-  .test__item .test__phys { color: var(--gold-1); font-weight: 700; margin: 8px 0 14px; }
-  .test__item .link-arrow { color: #fff; justify-self: start; font-size: .92rem; }
+  .hero__photo { grid-column: 2; grid-row: 1; position: relative; margin: 0; min-height: 0; overflow: hidden; background: var(--field-800); }
+  .hero__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; filter: contrast(1.08) saturate(.82) brightness(.98); }
+  /* Field-print treatment: olive tone + film grain, so the source softness reads as intentional */
+  .hero__photo::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(47,58,42,.92) 0, rgba(47,58,42,.3) 16%, transparent 38%), linear-gradient(0deg, rgba(27,34,24,.6), transparent 32%), rgba(62,75,55,.16); pointer-events: none; }
+  .hero__photo::after { content: ''; position: absolute; inset: 0; z-index: 1; background-image: var(--noise); background-size: 180px; opacity: .22; mix-blend-mode: overlay; pointer-events: none; }
+  .hero__photo--b { grid-column: 3; border-left: 6px solid var(--field-700); }
+  .hero__photo--b img { object-position: 46% 40%; filter: grayscale(.35) contrast(1.1) saturate(.7); }
+  .hero__photo--b::before { background: linear-gradient(0deg, rgba(27,34,24,.7), transparent 40%), rgba(47,58,42,.28); }
+  .hero__tag { grid-column: 2; grid-row: 1; align-self: end; justify-self: start; position: relative; z-index: 2; margin: 0 0 clamp(28px, 4vw, 52px) -48px; width: min(320px, 78%); padding: 30px 22px 20px; background: rgba(240, 241, 237, .93); color: var(--ink); border-radius: var(--radius); box-shadow: 0 24px 40px -22px rgba(0,0,0,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .hero__tag::before { content: ''; position: absolute; inset: 7px; border: 1.5px dashed rgba(62,75,55,.4); pointer-events: none; }
+  .hero__tag .wtab { position: absolute; top: -13px; left: 18px; }
+  .hero__tag-t { margin: 0; font-weight: 600; line-height: 1.45; font-size: .98rem; }
 
-  .month__in { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: var(--s5); align-items: start; }
-  .month__copy { position: sticky; top: 110px; }
-  .month__board { display: grid; gap: var(--s3); }
-  .month__card { position: relative; background: #fff; padding: var(--s4); padding-right: 120px; box-shadow: var(--shadow); border-left: 8px solid var(--engine); }
-  .month__card--class { border-color: var(--gold-2); margin-left: clamp(0px, 4vw, 48px); }
-  .month__card--one { border-color: var(--soot); margin-left: clamp(0px, 8vw, 96px); }
-  .month__card h3 { margin-top: 12px; }
-  .month__card p { margin: 0; }
-  .month__x { position: absolute; right: var(--s4); top: var(--s4); font-size: 1.1rem; font-weight: 600; color: var(--engine); }
+  .hero__strip { grid-column: 1 / -1; grid-row: 2; position: relative; z-index: 3; list-style: none; margin: 0; padding: 0 max(clamp(20px, 5vw, 88px), calc((100vw - 1640px) / 2 + 40px)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--field-950); border-top: 1px solid var(--line-light); }
+  .hero__strip li { display: flex; gap: 14px; align-items: center; padding: 22px 18px; font-size: .9rem; color: var(--sage-300); line-height: 1.35; }
+  .hero__strip li + li { border-left: 1px solid var(--line-light); }
+  .hero__strip li:first-child { padding-left: 0; }
+  .hero__strip b { display: block; color: var(--sand-50); font-size: 1rem; }
+  .hero__strip :global(svg) { width: 26px; height: 26px; color: var(--hivis); flex: none; stroke-width: 1.8; }
 
-  .gal { padding-block: var(--section); overflow: hidden; }
-  .gal__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s3); margin-bottom: var(--s5); }
-  .gal__head h2 { margin: 0; }
-  .gal__head .lede { margin: 0; }
-  .gal__track { display: flex; gap: var(--s3); overflow-x: auto; padding: 0 max(20px, calc((100vw - 1240px) / 2)) var(--s3); scroll-snap-type: x mandatory; scroll-padding-inline: max(20px, calc((100vw - 1240px) / 2)); scrollbar-width: thin; scrollbar-color: var(--gold-2) transparent; }
-  .gal__track:focus-visible { outline-offset: -3px; }
-  .gal__item { margin: 0; flex: 0 0 clamp(220px, 24vw, 320px); scroll-snap-align: start; }
-  .gal__item--low { margin-top: 48px; }
-  .gal__item img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
-  .gal__item figcaption { font-family: var(--f-mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; padding-top: 10px; color: rgba(255,255,255,.85); }
+  /* Woven tab (shared) */
+  .wtab { display: inline-block; background: var(--hivis); color: var(--ink); font-size: .68rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; padding: 6px 10px 5px; border-radius: 1px; box-shadow: 0 6px 14px -8px rgba(0,0,0,.6); background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 1px, transparent 1px 3px); }
 
-  .progs__head { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: var(--s3); margin-bottom: var(--s5); }
-  .progs__head h2 { margin: 0; }
-  .progs__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); }
-  .prog { display: flex; flex-direction: column; gap: 6px; }
-  .prog h3 { margin: 0; font-size: var(--step-2); }
-  .prog p { margin: 0; }
-  .prog__k { font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--engine); }
-  .prog .price { font-size: 1.5rem; margin: 6px 0; }
-  .prog .price small { font-size: .75rem; color: var(--steel); font-family: var(--f-body); }
-  .prog .btn { margin-top: auto; align-self: flex-start; }
-  .prog > p:last-of-type { margin-bottom: var(--s3); }
-  .prog--hot { background: linear-gradient(165deg, var(--soot), #2a2f36); color: #f1f2ee; }
-  .prog--hot .price small { color: #b9bdb7; }
-  .prog--hot .prog__k { color: var(--trim); }
+  /* ================= MANUAL (rail + body) ================= */
+  .manual { position: relative; }
+  .rail { display: none; }
+  .m-sec { position: relative; isolation: isolate; padding-block: var(--section); scroll-margin-top: 72px; }
+  .m-in { width: min(1080px, 100% - 2 * clamp(20px, 4.5vw, 64px)); margin-inline: auto; }
+  .m-head { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--s3) var(--s5); align-items: end; margin-bottom: var(--s5); }
+  .m-head h2 { margin: 0; max-width: 17ch; }
+  .m-head .lede, .m-head > .link-arrow { margin: 0; justify-self: start; }
+  .m-head > .link-arrow { justify-self: end; }
+  .bg-sage .label { color: var(--field-800); }
+  .bg-sage .lede { color: var(--field-800); }
 
-  .ready__in { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); align-items: center; }
-  .ready__gauge { background: var(--soot); color: #e9eae6; padding: var(--s3); box-shadow: var(--shadow); }
-  .ready__row { display: grid; grid-template-columns: 1.6fr .8fr .8fr; gap: 10px; padding: 12px 6px; border-bottom: 1px solid rgba(255,255,255,.1); font-size: .95rem; }
-  .ready__row--h { font-family: var(--f-mono); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-1); }
-  .ready__row .red { color: #ff7b72; }
+  @media (min-width: 1180px) {
+    .manual { display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+    .rail { display: block; position: relative; background: var(--topo) 0 0 / 900px auto, var(--field-950); background-blend-mode: soft-light, normal; border-right: 1px solid var(--line-light); }
+    .rail__in { position: sticky; top: 72px; height: calc(100svh - 72px); max-height: 900px; display: flex; flex-direction: column; padding: 40px 26px 28px; }
+    .rail__k { font-size: .72rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--sage-500); margin: 0 0 18px; display: flex; align-items: center; gap: 10px; }
+    .rail__k::before { content: ''; width: 10px; height: 10px; border: 2px solid var(--hivis); }
+    .rail__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+    .rail__list a { display: flex; align-items: center; gap: 12px; padding: 9px 0; text-decoration: none; color: var(--sage-300); font-weight: 600; font-size: .95rem; transition: color .2s, gap .25s var(--ease); }
+    .rail__list a::before { content: ''; width: 14px; height: 2px; background: var(--sage-500); transition: width .3s var(--ease), background-color .3s; }
+    .rail__list a:hover { color: var(--sand-50); }
+    .rail__list a[aria-current='true'] { color: var(--sand-50); }
+    .rail__list a[aria-current='true']::before { width: 26px; background: var(--hivis); }
+    .rail__meta { margin-top: auto; display: grid; gap: 16px; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--sage-500); }
+    .rail__meta p { margin: 0; line-height: 1.6; }
+    .rail__meta .btn { justify-self: stretch; white-space: nowrap; font-size: .8rem; letter-spacing: .07em; }
+    .rail__track { display: block; height: 3px; background: var(--field-700); overflow: hidden; }
+    .rail__track i { display: block; height: 100%; background: var(--hivis); transform-origin: left; transform: scaleX(0); }
+    .m-in { width: min(1040px, 100% - 2 * clamp(32px, 4vw, 64px)); }
+  }
 
-  .crew__in { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: var(--s5); align-items: center; }
-  .crew__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
-  .crew__p { display: grid; gap: 10px; }
-  .crew__p:nth-child(2) { transform: translateY(32px); }
-  .crew__ph { display: block; overflow: hidden; aspect-ratio: 4 / 5; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); }
-  .crew__p img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--fp); transform: scale(1.55); transform-origin: var(--fp); filter: grayscale(.15) contrast(1.05); }
-  .crew__p > span:last-child { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: 1.2rem; line-height: 1; }
+  /* Photo frame (shared) */
+  .ph { margin: 0; position: relative; }
+  .ph img { width: 100%; height: auto; border-radius: var(--radius); box-shadow: var(--shadow); }
+  .ph figcaption { margin-top: 12px; font-size: .74rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); display: flex; align-items: center; gap: 10px; }
+  .ph figcaption::before { content: ''; width: 18px; height: 2px; background: var(--hivis); }
 
-  .faqwrap { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: var(--s5); align-items: start; }
-  .final__in { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); align-items: center; }
-  .final h2 { margin: 0; font-size: var(--step-5); }
+  /* ================= ORDERS ================= */
+  .orders { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: stretch; }
+  .orders__ph, .roster__ph { display: flex; flex-direction: column; }
+  .orders__ph img, .roster__ph img { flex: 1 1 auto; height: 0; min-height: 440px; object-fit: cover; }
+  .orders__ph img { object-position: 40% 40%; }
+  .orders h2 { max-width: 15ch; }
+  .cycle { list-style: none; margin: var(--s4) 0 var(--s4); padding: 0; display: grid; border-top: 2px solid var(--field-700); }
+  .cycle__i { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: var(--s3); padding: 20px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .cycle__q { font-family: var(--f-display); font-weight: 800; font-size: 1.5rem; line-height: 1; color: var(--field-700); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cycle__i h3 { font-size: var(--step-1); margin: 0 0 4px; }
+  .cycle__i p { margin: 0; color: var(--ink-2); }
 
-  @media (max-width: 1080px) { .progs__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .test__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* ================= SPEC SHEET ================= */
+  .bg-field .m-head h2 { max-width: 15ch; }
+  .spec { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+  .dossier { position: relative; padding: 34px 30px 28px; background: linear-gradient(170deg, rgba(62,75,55,.85), rgba(35,44,32,.92)); border: 1px solid var(--line-light); border-radius: var(--radius); box-shadow: 0 24px 40px -28px rgba(0,0,0,.7); display: flex; flex-direction: column; transition: transform .35s var(--ease), border-color .35s; }
+  .dossier::before { content: ''; position: absolute; inset: 8px; border: 1.5px dashed rgba(183,194,170,.22); pointer-events: none; }
+  .dossier:hover { transform: translateY(-5px); border-color: rgba(183,194,170,.4); }
+  .dossier--key { border-color: rgba(255,106,19,.6); }
+  .dossier .wtab { position: absolute; top: -12px; left: 26px; }
+  .dossier__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .dossier h3 { margin: 0; font-size: var(--step-3); font-weight: 800; color: var(--sand-50); letter-spacing: 0; }
+  .dossier abbr { text-decoration: none; }
+  .stamp { font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; padding: 7px 10px; border: 1.5px solid var(--sage-300); color: var(--sage-200); border-radius: 1px; white-space: nowrap; }
+  .dossier--key .stamp { border-color: var(--hivis); color: var(--hivis); }
+  .stamp--yes { background: var(--sand-100); border-color: var(--sand-100); color: var(--field-800); }
+  .dossier__name { margin: 6px 0 18px; color: var(--sage-300); font-weight: 600; }
+  .dossier__dl { margin: 0 0 22px; display: grid; gap: 0; border-top: 1px solid var(--line-light); }
+  .dossier__dl div { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line-light); }
+  .dossier__dl dt { font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--sage-400); padding-top: 3px; }
+  .dossier__dl dd { margin: 0; color: var(--sand-50); font-weight: 600; }
+  .dossier .link-arrow { margin-top: auto; align-self: flex-start; color: var(--sand-50); }
+
+  /* ================= RANGE CARD ================= */
+  .range { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .range h2 { max-width: 14ch; }
+  .range__cta { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; margin-top: var(--s4); }
+  .range__note { font-size: .84rem; color: var(--ink-2); font-weight: 600; }
+  .rcard { position: relative; background: var(--field-900); color: var(--sand-50); padding: 26px 28px 22px; border-radius: var(--radius); box-shadow: var(--shadow-lift); }
+  .rcard::before { content: ''; position: absolute; inset: 8px; border: 1.5px dashed rgba(183,194,170,.2); pointer-events: none; }
+  .rcard__head, .rcard__t tr { display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px; column-gap: 16px; }
+  .rcard__head { font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--sage-400); padding: 0 0 12px; border-bottom: 2px solid var(--field-600); }
+  .rcard__head span:not(:first-child) { text-align: right; }
+  .rcard__t { width: 100%; border-collapse: collapse; display: block; }
+  .rcard__t tbody { display: grid; }
+  .rcard__t tr { padding: 13px 0 12px; border-bottom: 1px solid var(--line-light); row-gap: 9px; }
+  .rcard__t th { text-align: left; font-weight: 600; font-size: .95rem; color: var(--sand-100); hyphens: none; }
+  .rcard__t td { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--sage-200); white-space: nowrap; }
+  .rcard__t .rcard__ac { color: var(--hivis); font-weight: 700; }
+  .rcard__bar { grid-column: 1 / -1; }
+  .rcard__bar span { display: block; height: 4px; background: var(--field-600); }
+  .rcard__bar i { display: block; height: 100%; width: calc(var(--v) * 1%); background: var(--sage-300); transform-origin: left; }
+  .rcard__key { margin: 14px 0 0; display: flex; align-items: center; gap: 10px; font-size: .78rem; color: var(--sage-300); }
+  .rcard__sw { width: 22px; height: 4px; background: var(--sage-300); box-shadow: 22px 0 0 var(--field-600); margin-right: 22px; }
+
+  /* ================= KIT ================= */
+  .kit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
+  .kitc { position: relative; display: flex; flex-direction: column; background: linear-gradient(175deg, #f7f8f4, var(--sand-50)); border-radius: var(--radius); box-shadow: var(--shadow); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+  .kitc:hover { transform: translateY(-6px); box-shadow: var(--shadow-lift); }
+  .kitc__ph { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius) var(--radius) 0 0; }
+  .kitc__ph img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+  .kitc:hover .kitc__ph img { transform: scale(1.04); }
+  .kitc__ph .wtab { position: absolute; left: 22px; bottom: 16px; }
+  .kitc__body { position: relative; flex: 1; display: flex; flex-direction: column; padding: 26px 28px 28px; }
+  .kitc__body::before { content: ''; position: absolute; inset: 8px; border: 1.5px dashed rgba(62,75,55,.28); border-top: 0; pointer-events: none; }
+  .kitc h3 { margin: 0 0 8px; line-height: 1.1; min-height: 2.2em; display: flex; align-items: flex-end; }
+  .kitc__price { margin: 0 0 10px; color: var(--ink-2); font-weight: 600; }
+  .kitc__price b { font-family: var(--f-display); font-size: 1.5rem; font-weight: 800; color: var(--field-700); margin-right: 4px; }
+  .kitc__t { color: var(--ink-2); margin-bottom: var(--s3); }
+  .kitc .btn { margin-top: auto; align-self: flex-start; }
+
+  /* ================= FIELD LOG ================= */
+  .bg-sage .m-head h2 { color: var(--field-900); }
+  .flog { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
+  .flog li { display: flex; }
+  .flog figure { margin: 0; display: flex; flex-direction: column; width: 100%; }
+  .flog__ph { display: block; overflow: hidden; border-radius: var(--radius); box-shadow: 0 20px 34px -24px rgba(21,27,19,.7); }
+  .flog__ph img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform .8s var(--ease); }
+  .flog li:hover .flog__ph img { transform: scale(1.05); }
+  .flog figcaption { position: relative; display: flex; align-items: center; min-height: calc(2 * 1.35em + 20px); margin: -18px 12px 0; padding: 10px 12px; background: var(--field-800); color: var(--sand-100); font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; line-height: 1.35; border-radius: 1px; box-shadow: 0 10px 20px -12px rgba(0,0,0,.6); }
+  .flog figcaption::before { content: ''; position: absolute; inset: 3px; border: 1px dashed rgba(205,213,195,.35); pointer-events: none; }
+  .flog__more { margin-top: var(--s5); color: var(--field-900); }
+
+  /* ================= OBJECTIVE ================= */
+  .obj { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .obj__ph img { aspect-ratio: 917 / 1300; object-fit: cover; object-position: 50% 0; box-shadow: 0 40px 60px -30px rgba(0,0,0,.8); }
+  .obj__ph::after { content: ''; position: absolute; left: -14px; top: 28px; bottom: 28px; width: 4px; background: var(--hivis); }
+  .obj__h { font-size: var(--step-5); text-transform: uppercase; line-height: .95; }
+  .obj__list { list-style: none; margin: var(--s4) 0 var(--s5); padding: 0; display: grid; border-top: 1px solid var(--line-light); }
+  .obj__list li { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: var(--s3); padding: 16px 0; border-bottom: 1px solid var(--line-light); }
+  .obj__list b { font-size: .74rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--hivis); padding-top: 4px; }
+  .obj__list span { color: var(--sage-200); }
+
+  /* ================= ROSTER ================= */
+  .roster { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 72px) clamp(32px, 5vw, 72px); align-items: stretch; }
+  .roster__copy { align-self: center; }
+  .roster h2 { max-width: 14ch; }
+  .roster__copy .lede { margin-bottom: var(--s4); }
+  .roster__ph img { min-height: 380px; object-position: 50% 30%; }
+  .crew { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
+  .crew__c { position: relative; display: grid; grid-template-columns: clamp(84px, 9vw, 112px) minmax(0, 1fr); align-items: center; gap: 16px; padding: 10px 18px 10px 10px; background: var(--sand-50); border-radius: var(--radius); box-shadow: var(--shadow); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+  .crew__c:hover { transform: translateY(-5px); box-shadow: var(--shadow-lift); }
+  .crew__ph { display: block; overflow: hidden; aspect-ratio: 1 / 1; border-radius: 1px; background: var(--sand-200); }
+  .crew__txt { container-type: inline-size; display: grid; gap: 4px; min-width: 0; }
+  .crew__ph img { width: 100%; height: 100%; object-fit: cover; object-position: var(--fp); transform: scale(2); transform-origin: var(--fp); filter: saturate(.9) contrast(1.04); }
+  .crew__n { font-family: var(--f-display); font-weight: 700; font-size: min(1.3rem, 9.4cqi); line-height: 1.15; white-space: nowrap; }
+  .crew__r { font-size: .68rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+  .crew__r::before { content: ''; width: 14px; height: 2px; background: var(--hivis); }
+
+  /* ================= Q&A ================= */
+  .qa { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+  .qa h2 { max-width: 12ch; }
+  .qa .faq { max-width: none; }
+
+  /* ================= MUSTER ================= */
+  .muster { position: relative; isolation: isolate; overflow: hidden; color: var(--sand-50); padding-block: clamp(88px, 9vw, 150px); background: var(--field-900); }
+  .muster__img { position: absolute; inset: 0; z-index: -2; }
+  .muster__img img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; filter: grayscale(1) contrast(1.2) brightness(.95); }
+  .muster::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--topo) 50% 50% / 1400px auto, linear-gradient(100deg, rgba(27,34,24,.96) 0%, rgba(35,44,32,.86) 42%, rgba(47,58,42,.5) 100%); background-blend-mode: soft-light, normal; }
+  .muster::after { content: ''; position: absolute; inset: 0; z-index: -1; background-image: var(--noise); opacity: .1; mix-blend-mode: soft-light; pointer-events: none; }
+  .muster__in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .muster h2 { font-size: var(--step-5); text-transform: uppercase; line-height: .95; max-width: 12ch; text-shadow: 0 2px 24px rgba(10,14,9,.5); }
+  .muster .lede { color: var(--sage-200); }
+  .muster .hero__cta .btn--ghost { color: var(--sand-50); }
+  .pack { position: relative; background: rgba(240,241,237,.95); color: var(--ink); padding: 30px 28px 24px; border-radius: var(--radius); box-shadow: 0 30px 50px -26px rgba(0,0,0,.7); }
+  .pack::before { content: ''; position: absolute; inset: 8px; border: 1.5px dashed rgba(62,75,55,.4); pointer-events: none; }
+  .pack__k { margin: 0 0 12px; font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--field-600); }
+  .pack ul { list-style: none; margin: 0; padding: 0; display: grid; }
+  .pack li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-weight: 700; }
+  .pack li:last-child { border-bottom: 0; }
+  .pack small { font-weight: 500; color: var(--ink-2); }
+  .pack :global(svg) { width: 22px; height: 22px; color: var(--field-600); flex: none; }
+
+
+  /* ================= Motion start states (only when JS + motion allowed) ================= */
+  :global(html.motion:not(.motion-off)) [data-rv]:not(.is-in), :global(html.motion:not(.motion-off)) [data-rv-group] > :not(.is-in) { opacity: 0; transform: translateY(22px); }
+  :global(html.motion:not(.motion-off)) .rcard:not(.bars-in) .rcard__bar i { transform: scaleX(0); }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 1100px) {
+    .hero__strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero__strip li + li:nth-child(3) { border-left: 0; padding-left: 0; }
+    .hero__strip li:nth-child(n + 3) { border-top: 1px solid var(--line-light); }
+  }
+  @media (max-width: 1000px) {
+    .m-head { grid-template-columns: 1fr; align-items: start; }
+    .m-head > .link-arrow { justify-self: start; }
+  }
   @media (max-width: 900px) {
-    .hero__in, .test__head, .month__in, .ready__in, .crew__in, .faqwrap, .final__in { grid-template-columns: 1fr; }
-    .hero__art { min-height: 0; aspect-ratio: 1 / 1.05; max-width: 520px; width: 100%; justify-self: center; }
-    .month__copy { position: static; }
+    .hero { display: block; min-height: 0; }
+    .hero__photo { position: absolute; inset: 0 0 auto 0; height: min(54svh, 520px); }
+    .hero__photo--b { display: none; }
+    .hero__photo img { object-position: 50% 22%; }
+    .hero__photo::before { background: linear-gradient(0deg, var(--field-700) 3%, rgba(47,58,42,.8) 32%, rgba(47,58,42,.12) 64%, rgba(47,58,42,.25) 100%); }
+    .hero__copy { position: relative; z-index: 2; }
+    .hero__topo { display: none; }
+    .hero__in { padding: calc(min(54svh, 520px) - clamp(196px, 34vw, 280px)) clamp(20px, 5vw, 48px) var(--s4); }
+    .hero__h { font-size: min(13.4cqi, 4.8rem); }
+    .hero__h { text-shadow: 0 2px 18px rgba(10,14,9,.7); }
+    .hero__lede { text-shadow: 0 1px 10px rgba(10,14,9,.5); }
+    .hero__tag { display: block; width: auto; margin: var(--s2) clamp(20px, 5vw, 48px) var(--s5); }
+    .hero__strip { position: relative; }
+    .orders, .range, .obj, .roster, .qa, .muster__in { grid-template-columns: 1fr; }
+    .orders__ph { max-width: 460px; }
+    .orders__ph img, .roster__ph img { height: auto; flex: none; min-height: 0; aspect-ratio: 16 / 11; }
+    .obj__ph { max-width: 420px; }
+    .roster__ph { order: -1; max-width: 460px; }
+    .roster__ph img { aspect-ratio: 16 / 12; object-position: 50% 26%; }
+    .crew { grid-template-columns: 1fr; gap: 12px; }
+    .crew__c { grid-template-columns: 112px minmax(0, 1fr); }
+    .flog { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
+  }
+  @media (max-width: 900px) and (min-width: 601px) {
+    .hero__h { font-size: min(9.6cqi, 4.8rem); }
+    .hl--a > span { display: inline; }
+  }
+  @media (max-width: 760px) {
+    .spec, .kit { grid-template-columns: 1fr; }
+    .dossier { padding: 32px 22px 24px; }
+    .dossier__dl div { grid-template-columns: 112px minmax(0, 1fr); }
+    .rcard { padding: 22px 18px 18px; }
+    .rcard__head, .rcard__t tr { grid-template-columns: minmax(0, 1fr) 66px 70px; column-gap: 10px; }
+    .rcard__t th { font-size: .9rem; }
+    .obj__list li { grid-template-columns: 1fr; gap: 4px; }
   }
   @media (max-width: 560px) {
-    .progs__grid, .test__grid { grid-template-columns: 1fr; }
-    .month__card { padding-right: var(--s4); padding-top: 56px; }
-    .month__card--class, .month__card--one { margin-left: 0; }
-    .crew__p:nth-child(2) { transform: none; }
-    .crew__p span { font-size: .95rem; }
-    .hero__stamp { width: 96px; height: 96px; right: 0; bottom: 40px; }
-    .hero__stamp b { font-size: 1.3rem; }
-    .hero__facts { display: grid; grid-template-columns: repeat(3, 1fr); }
-    .hero__facts li { padding-right: 8px; }
-    .hero__facts li + li { padding-left: 10px; }
-    .hero__facts b { font-size: 1.05rem; }
+    .hero__strip { padding: 0 20px; }
+    .hero__strip li { padding: 18px 10px; gap: 10px; font-size: .84rem; align-items: flex-start; }
+    .hero__strip li:nth-child(odd) { padding-left: 0; }
+    .hero__strip li:nth-child(even) { padding-right: 0; }
+    .hero__strip :global(svg) { width: 22px; height: 22px; margin-top: 1px; }
+    .hero__strip b { font-size: .92rem; }
+    .cycle__i { grid-template-columns: 64px minmax(0, 1fr); gap: var(--s2); }
+    .cycle__q { font-size: 1.25rem; }
+    .flog { grid-template-columns: 1fr; gap: var(--s4); }
+    .flog__ph img { aspect-ratio: 4 / 3; }
+    .flog figcaption { min-height: 0; margin: -16px 12px 0; align-self: flex-start; }
+    .hero__more { display: none; }
+    .hero__kicker { font-size: .72rem; margin-bottom: 14px; }
+    .hero__lede { margin-top: 18px; }
+    .hero__in .hero__cta { margin-top: 22px; }
+    .kitc__body { padding: 24px 22px 24px; }
   }
 </style>
 
 <script>
-  import { gsap } from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  gsap.registerPlugin(ScrollTrigger);
-  const mm = gsap.matchMedia();
-  mm.add('(prefers-reduced-motion: no-preference)', () => {
-    gsap.from('[data-h]:not(.hero__h)', { y: 28, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 });
-    gsap.from('.hero__h', { y: 28, duration: 0.8, ease: 'power3.out' });
-    gsap.from('.hero__big', { clipPath: 'polygon(0 0, 0 0, 0 0, 0 100%, 0 100%, 0 100%)', duration: 1.1, ease: 'power3.inOut', delay: 0.15 });
-    gsap.from('.hero__small', { y: 60, rotate: -12, opacity: 0, duration: 0.9, ease: 'back.out(1.4)', delay: 0.55 });
-    gsap.from('.hero__stamp', { scale: 0, rotate: -40, duration: 0.7, ease: 'back.out(2)', delay: 0.9 });
-    gsap.to('.hero__big img', { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.from('.gal__item', { y: 80, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.06, scrollTrigger: { trigger: '.gal', start: 'top 75%' } });
-  });
+  import { animate, inView, stagger, scroll } from 'motion';
+
+  const root = document.documentElement;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const D = (s: number) => (reduced ? 0 : s);
+  const ease = [0.2, 0.7, 0.2, 1] as const;
+
+  // Rail: active section + progress (works with or without motion)
+  const links = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>('[data-rail]').forEach((a) => links.set(a.dataset.rail!, a));
+  if (links.size && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        links.forEach((a) => a.removeAttribute('aria-current'));
+        links.get(e.target.id)?.setAttribute('aria-current', 'true');
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    links.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+  }
+  const bar = document.querySelector<HTMLElement>('[data-rail-progress]');
+  const manual = document.querySelector<HTMLElement>('.manual');
+  if (bar && manual) scroll((p: number) => { bar.style.transform = `scaleX(${p})`; }, { target: manual, offset: ['start start', 'end end'] });
+
+  if (root.classList.contains('motion')) {
+    // Hero entrance: transforms only, the headline is never hidden (LCP-safe)
+    animate('[data-hl]', { transform: ['translateY(0.28em)', 'translateY(0)'] }, { duration: D(0.9), delay: stagger(0.08), ease });
+    animate('[data-hi]', { opacity: [0, 1], transform: ['translateY(16px)', 'translateY(0)'] }, { duration: D(0.8), delay: stagger(0.1, { startDelay: 0.25 }), ease });
+    animate('.hero__photo img', { transform: ['scale(1.06)', 'scale(1)'] }, { duration: D(1.6), ease });
+
+    // Topo lines drift with scroll
+    const topo = document.querySelector('.hero__topo');
+    const hero = document.querySelector('.hero');
+    if (topo && hero) scroll(animate(topo, { transform: ['translateY(0px)', 'translateY(70px)'] }, { ease: 'linear' }), { target: hero, offset: ['start start', 'end start'] });
+
+    // Section reveals. Every element ends with .is-in (CSS final state), whether or not the animation ran.
+    const clear = (els: Element[]) => els.forEach((e) => { (e as HTMLElement).style.removeProperty('opacity'); (e as HTMLElement).style.removeProperty('transform'); });
+    // Motion commits its final frame as inline style after `finished`; clear it on the next tick so hover lifts keep working
+    const done = (els: Element[]) => { els.forEach((e) => e.classList.add('is-in')); window.setTimeout(() => clear(els), 60); };
+    const settle = (els: Element[], ms: number) => window.setTimeout(() => done(els.filter((e) => !e.classList.contains('is-in'))), ms);
+    const reveal = (els: Element[], dy: number, step: number) => {
+      if (!els.length) return;
+      const dur = D(0.75), total = (dur + step * (els.length - 1)) * 1000;
+      try {
+        const a = animate(els, { opacity: [0, 1], transform: [`translateY(${dy}px)`, 'translateY(0)'] }, { duration: dur, delay: step ? stagger(step) : 0, ease });
+        Promise.resolve(a.finished ?? a).then(() => done(els), () => settle(els, 0));
+      } catch { settle(els, 0); }
+      settle(els, total + 400); // belt and braces
+    };
+    inView('[data-rv]', (el) => reveal([el], 22, 0), { margin: '0px 0px -8% 0px' });
+    inView('[data-rv-group]', (el) => reveal(Array.from(el.children), 26, 0.09), { margin: '0px 0px -8% 0px' });
+    // Anything reached by keyboard is shown at once
+    document.addEventListener('focusin', (e) => {
+      const t = (e.target as Element).closest('[data-rv], [data-rv-group] > *');
+      if (t) t.classList.add('is-in');
+    });
+    inView('.rcard', (el) => {
+      const bars = Array.from(el.querySelectorAll('.rcard__bar i'));
+      const fin = () => { el.classList.add('bars-in'); window.setTimeout(() => bars.forEach((b) => (b as HTMLElement).style.removeProperty('transform')), 60); };
+      try {
+        const a = animate(bars, { transform: ['scaleX(0)', 'scaleX(1)'] }, { duration: D(1.1), delay: stagger(0.08, { startDelay: 0.3 }), ease });
+        Promise.resolve(a.finished ?? a).then(fin, fin);
+      } catch { fin(); }
+      window.setTimeout(fin, 2400);
+    }, { amount: 0.3 });
+  }
+  root.classList.add('motion-ready');
 </script>

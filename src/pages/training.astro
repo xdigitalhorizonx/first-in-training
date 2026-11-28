@@ -25,7 +25,7 @@ const tracks = [
     <div class="wrap tr">
       {tracks.map((t, i) => (
         <article class={`tr__row rv ${i % 2 ? 'tr__row--flip' : ''}`}>
-          <figure class="tr__img"><img src={`/img/${t.img}-480.webp`} alt={t.alt} width="480" height="704" loading={i ? 'lazy' : 'eager'} /><span class="tr__n mono">{t.n}</span></figure>
+          <figure class="tr__img"><img src={`/img/${t.img}-480.webp`} alt={t.alt} width="480" height="704" loading={i ? 'lazy' : 'eager'} /></figure>
           <div class="tr__copy">
             <span class="chip">{t.k}</span>
             <h2>{t.h}</h2>
@@ -50,12 +50,11 @@ const tracks = [
   .tr__row--flip .tr__img { order: 2; }
   .tr__img { margin: 0; position: relative; }
   .tr__img img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%); box-shadow: var(--shadow); }
-  .tr__n { position: absolute; left: -10px; bottom: -18px; font-size: 3.4rem; font-weight: 600; color: var(--engine); line-height: 1; text-shadow: 0 2px 0 #fff; }
   .tr__copy h2 { margin: 10px 0; }
   .tr__facts { list-style: none; padding: 0; margin: var(--s3) 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .tr__facts li { font-size: .78rem; padding: 6px 10px; background: var(--soot); color: #fff; }
   .tr-test { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); align-items: center; color: #e9eae6; }
   .tr-test h2 { color: #fff; margin: 0; }
   .tr-test__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--s3); }
-  @media (max-width: 860px) { .tr__row, .tr-test { grid-template-columns: 1fr; gap: var(--s3); } .tr__row--flip .tr__img { order: 0; } .tr__n { left: 8px; } }
+  @media (max-width: 860px) { .tr__row, .tr-test { grid-template-columns: 1fr; gap: var(--s3); } .tr__row--flip .tr__img { order: 0; } }
 </style>

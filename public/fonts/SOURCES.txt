@@ -1,0 +1,8 @@
+2026-11-28  Google Fonts: Hepta Slab:wght@500..800
+  css: https://fonts.googleapis.com/css2?family=Hepta%20Slab%3Awght%40500..800&display=swap
+  licence: see https://fonts.google.com/specimen/Hepta+Slab
+2026-11-28  Google Fonts: Public Sans:ital,wght@0,400..700
+  css: https://fonts.googleapis.com/css2?family=Public%20Sans%3Aital%2Cwght%400%2C400..700&display=swap
+  licence: see https://fonts.google.com/specimen/Public+Sans
+
+2026-11-28 Subset + instanced with fontTools for this build: Hepta Slab wght 600-800 -> hepta-slab-600-800.woff2; Public Sans wght 400-700 -> public-sans-400-700.woff2 (Basic Latin + typographic punctuation). Licence: SIL OFL 1.1 (fonts.google.com).
