@@ -2,8 +2,6 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import bsFont from '@fontsource-variable/big-shoulders-display/files/big-shoulders-display-latin-wght-normal.woff2?url';
-import sgFont from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
 import { site, business } from '../data/site.js';
 
 interface Props {
@@ -16,8 +14,10 @@ interface Props {
   demo?: boolean;
   noindex?: boolean;
   preload?: string;
+  preloadSrcset?: string;
+  preloadSizes?: string;
 }
-const { title, description, path = Astro.url.pathname, ogImage = '/og.jpg', graph = [], crumbs = [], demo = false, noindex = false, preload } = Astro.props;
+const { title, description, path = Astro.url.pathname, ogImage = '/og.jpg', graph = [], crumbs = [], demo = false, noindex = false, preload, preloadSrcset, preloadSizes } = Astro.props;
 const canonical = new URL(path === '/' ? '/' : path.replace(/\/$/, ''), site.url).href;
 const fullTitle = path === '/' ? title : `${title} | ${site.short}`;
 
@@ -52,7 +52,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes })
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {(noindex || demo) && <meta name="robots" content="noindex, follow" />}
-    <meta name="theme-color" content="#9e1b1f" />
+    <meta name="theme-color" content="#0e0f11" />
     <link rel="icon" href="/favicon-64.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
@@ -65,9 +65,9 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes })
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={new URL(ogImage, site.url).href} />
-    <link rel="preload" as="font" type="font/woff2" href={bsFont} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={sgFont} crossorigin />
-    {preload && <link rel="preload" as="image" href={preload} fetchpriority="high" />}
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/archivo-italic-800-900-wdth100-125.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/ibm-plex-sans-400-600.woff2" crossorigin />
+    {preload && <link rel="preload" as="image" href={preload} imagesrcset={preloadSrcset} imagesizes={preloadSizes} fetchpriority="high" />}
     <script is:inline>document.documentElement.classList.remove('no-js');</script>
     <script type="application/ld+json" set:html={ld} />
   </head>
@@ -81,9 +81,10 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes })
     <Footer />
     <a class="fab" href={site.phone ? site.textHref : '/contact'} data-text-us>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12Z"/></svg>
-      {site.phone ? 'Text us' : 'Message us'}
+      <span class="fab__l">{site.phone ? 'Text us' : 'Message us'}</span>
     </a>
-    <div class="tones" aria-live="polite"><div class="tones__card"><span data-tones-msg>Night shift: station lights to red.</span><button type="button" data-tones-off>Lights up</button></div></div>
+    <div class="smoke" aria-hidden="true"></div>
+    <div class="smoke-card" role="status" aria-live="polite"><span><b>Smoke drill.</b> Visibility zero. Search the page with your light.</span><button type="button" data-smoke-off>All clear</button></div>
     <script>
       import { bindHeader } from '../scripts/store.js';
       import { initUI } from '../scripts/ui.js';

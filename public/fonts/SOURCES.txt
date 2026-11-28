@@ -1,0 +1,9 @@
+2026-11-28  Google Fonts: Archivo:ital,wdth,wght@1,100..125,700..900
+  css: https://fonts.googleapis.com/css2?family=Archivo%3Aital%2Cwdth%2Cwght%401%2C100..125%2C700..900&display=swap
+  licence: see https://fonts.google.com/specimen/Archivo
+2026-11-28  Google Fonts: IBM Plex Sans:wght@400..600
+  css: https://fonts.googleapis.com/css2?family=IBM%20Plex%20Sans%3Awght%40400..600&display=swap
+  licence: see https://fonts.google.com/specimen/IBM+Plex+Sans
+2026-11-28 Local edit: both files instanced/subset with fontTools for weight.
+  archivo-italic-800-900-wdth100-125.woff2 = Archivo Italic variable, instanced wght 800-900, wdth 100-125, Basic Latin + Latin-1 + punctuation. SIL OFL 1.1.
+  ibm-plex-sans-400-600.woff2 = IBM Plex Sans variable wght 400-600, same subset. SIL OFL 1.1.
