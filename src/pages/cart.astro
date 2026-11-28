@@ -17,7 +17,6 @@ import Base from '../layouts/Base.astro';
           <p>Your first group session is free. Start there, or pick a plan.</p>
           <div class="row-btns"><a class="btn" href="/events">See upcoming events</a><a class="btn btn--ghost" href="/shop">Browse the shop</a></div>
         </div>
-        <script is:inline>(function(s){var e=s.previousElementSibling;try{var c=JSON.parse(localStorage.getItem('fit.cart.v1')||'[]');e.hidden=Array.isArray(c)&&c.length>0}catch(x){e.hidden=false}})(document.currentScript)</script>
       </div>
       <aside class="tag summary" data-cart-summary hidden>
         <h2 class="h3">Summary</h2>
@@ -29,6 +28,33 @@ import Base from '../layouts/Base.astro';
         <a class="btn" href="/checkout" style="width:100%">Checkout</a>
         <p class="notice notice--demo" style="margin-top:16px"><b>Demo:</b> checkout takes no payment. It shows the flow the live store will use.</p>
       </aside>
+      <script is:inline>
+        // Draws the cart before first paint so the page does not jump; the module below handles the buttons.
+        (function () {
+          var list = document.querySelector('[data-cart-list]'), empty = document.querySelector('[data-cart-empty]'), sum = document.querySelector('[data-cart-summary]');
+          var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+          var money = function (c) { return (c / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' }); };
+          function items() { try { var v = JSON.parse(localStorage.getItem('fit.cart.v1') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+          function render() {
+            var it = items();
+            empty.hidden = it.length > 0; sum.hidden = it.length === 0;
+            list.innerHTML = it.map(function (i) {
+              return '<div class="line">' +
+                (i.img ? '<img src="' + esc(i.img) + '" alt="" width="96" height="96">' : '<span></span>') +
+                '<div><h3 class="h4"><a href="' + esc(i.url) + '">' + esc(i.name) + '</a></h3>' +
+                (i.variant ? '<div class="mono" style="font-size:.8rem">' + esc(i.variant) + '</div>' : '') +
+                '<div class="price">' + money(i.price) + (i.recurring ? ' / month' : '') + '</div></div>' +
+                '<div class="end"><div class="qty" role="group" aria-label="Quantity for ' + esc(i.name) + '">' +
+                '<button type="button" data-dec="' + esc(i.key) + '" aria-label="One fewer">\u2212</button><span>' + i.qty + '</span><button type="button" data-inc="' + esc(i.key) + '" aria-label="One more">+</button></div>' +
+                '<div><button class="rm" type="button" data-rm="' + esc(i.key) + '">Remove</button></div></div></div>';
+            }).join('');
+            document.querySelector('[data-sub]').textContent = money(it.reduce(function (n, i) { return n + i.price * i.qty; }, 0));
+            document.querySelector('[data-recurring-note]').hidden = !it.some(function (i) { return i.recurring; });
+          }
+          window.addEventListener('cart:change', render);
+          render();
+        })();
+      </script>
     </div>
   </section>
   <style>
@@ -51,27 +77,8 @@ import Base from '../layouts/Base.astro';
     @media (max-width: 560px) { :global(.line) { grid-template-columns: 72px 1fr; } :global(.line img) { width: 72px; height: 72px; } :global(.line .end) { grid-column: 2; } }
   </style>
   <script>
-    import { cart, money } from '../scripts/store.js';
+    import { cart } from '../scripts/store.js';
     const list = document.querySelector('[data-cart-list]');
-    const empty = document.querySelector('[data-cart-empty]');
-    const sum = document.querySelector('[data-cart-summary]');
-    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    function render() {
-      const items = cart.items();
-      empty.hidden = items.length > 0; sum.hidden = items.length === 0;
-      list.innerHTML = items.map((i) => `
-        <div class="line">
-          ${i.img ? `<img src="${esc(i.img)}" alt="" width="96" height="96" loading="lazy">` : '<span></span>'}
-          <div><h3 class="h4"><a href="${esc(i.url)}">${esc(i.name)}</a></h3>
-            ${i.variant ? `<div class="mono" style="font-size:.8rem">${esc(i.variant)}</div>` : ''}
-            <div class="price">${money(i.price)}${i.recurring ? ' / month' : ''}</div></div>
-          <div class="end"><div class="qty" role="group" aria-label="Quantity for ${esc(i.name)}">
-            <button type="button" data-dec="${esc(i.key)}" aria-label="One fewer">−</button><span>${i.qty}</span><button type="button" data-inc="${esc(i.key)}" aria-label="One more">+</button></div>
-            <div><button class="rm" type="button" data-rm="${esc(i.key)}">Remove</button></div></div>
-        </div>`).join('');
-      document.querySelector('[data-sub]').textContent = money(cart.subtotal());
-      document.querySelector('[data-recurring-note]').hidden = !items.some((i) => i.recurring);
-    }
     list.addEventListener('click', (e) => {
       const t = e.target.closest('button'); if (!t) return;
       const items = cart.items();
@@ -81,7 +88,5 @@ import Base from '../layouts/Base.astro';
       if (t.dataset.dec) cart.setQty(k, it.qty - 1);
       if (t.dataset.rm) cart.setQty(k, 0);
     });
-    window.addEventListener('cart:change', render);
-    render();
   </script>
 </Base>
