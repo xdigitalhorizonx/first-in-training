@@ -10,9 +10,7 @@ real answers or files from F.I.T. before going live.
 - **Address, hours, Google Business Profile.** None on the current site. Schema uses service area only.
 - **Majestic Park address conflict.** The live store lists 9902 W Gowan Rd (ZIP 89147 on one event, 89129
   on another) and 3997 N Hualapai Way 89129 on a template. The new site shows park names only until confirmed.
-- **Upcoming session dates.** All three dates on the live store (Nov 7, 14, 21) have passed. Events page
-  shows an honest "no new dates" state. Add real dates to `upcomingSessions` in `src/data/products.js`
-  (with `start`/`end` times); the Reserve buttons and Event schema turn on automatically.
+- **Upcoming session dates.** Owners add them in /admin → Events; the events page shows them right away.
 - **Crew bios, departments, ranks.** The current site gives names and photos only. It doesn't say the
   three team members are the three founders, so the new site doesn't either.
 - **Original photos and Instagram media.** Instagram blocks automated access (login wall), so no
@@ -22,8 +20,11 @@ real answers or files from F.I.T. before going live.
 - **Waiver link.** The live site says the waiver is in the Instagram bio and attached to receipts.
 
 ## Decisions for go-live
-- **Store + accounts are a demo.** localStorage only; checkout takes no payment and is labeled demo
-  everywhere. Going live needs a real backend (keep Square checkout, or Square/Stripe + auth).
+- **Store + accounts are real now (branch `accounts-store`).** Supabase holds accounts, orders, seats,
+  credits and certifications; Square takes payments and runs the monthly membership; Resend sends email.
+  Still needed before launch: Square keys + a $25/month subscription plan in Square, a Square webhook,
+  a Resend key with a verified sending domain, and the owners' emails (set `role = 'admin'`).
+  All settings are listed in `.env.example`; the database is `supabase/schema.sql`.
 - **Contact form** opens the visitor's email app (mailto). A form service (Formspree, Resend, Square)
   is needed for a true submit.
 - **1:1 pricing copy.** The live store says "$1 per minute" and "1 hour" next to a $50 price. The new

@@ -1,6 +1,6 @@
-// FIT demo store + demo accounts.
-// Everything lives in this browser's localStorage. No payment is taken, no data leaves the device.
-const K = { cart: 'fit.cart.v1', users: 'fit.users.v1', session: 'fit.session.v1', orders: 'fit.orders.v1' };
+// FIT cart (this browser, works signed out) + real accounts (Supabase).
+// The cart only lists what someone wants; the server re-prices everything at checkout.
+const K = { cart: 'fit.cart.v1' };
 
 const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -17,84 +17,45 @@ export const cart = {
     const items = this.items();
     const key = item.id + '|' + (item.variant || '');
     const hit = items.find((i) => i.key === key);
-    if (hit) hit.qty = Math.min(hit.qty + (item.qty || 1), 20);
+    const single = String(item.id).startsWith('event:') || !!item.recurring; // one seat / one membership per account
+    if (single) item.qty = 1;
+    if (hit) hit.qty = single ? 1 : Math.min(hit.qty + (item.qty || 1), 20);
     else items.push({ key, id: item.id, name: item.name, variant: item.variant || '', price: item.price, qty: item.qty || 1, img: item.img || '', url: item.url || '', recurring: !!item.recurring });
     write(K.cart, items); emit('cart:change', items);
   },
   setQty(key, qty) {
     let items = this.items();
-    items = qty <= 0 ? items.filter((i) => i.key !== key) : items.map((i) => (i.key === key ? { ...i, qty: Math.min(qty, 20) } : i));
+    items = qty <= 0 ? items.filter((i) => i.key !== key) : items.map((i) => (i.key === key ? { ...i, qty: (String(i.id).startsWith('event:') || i.recurring) ? 1 : Math.min(qty, 20) } : i));
     write(K.cart, items); emit('cart:change', items);
   },
   clear() { write(K.cart, []); emit('cart:change', []); },
 };
 
-/* ---------- Accounts (demo) ---------- */
-async function hash(pw, salt) {
-  const data = new TextEncoder().encode(salt + ':' + pw);
-  const buf = await crypto.subtle.digest('SHA-256', data);
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+/* ---------- Accounts (Supabase) ---------- */
+import { sb, sbReady, api } from './sb.js';
+let me = null; // { id, email, name }
+const toMe = (u) => (u ? { id: u.id, email: u.email, name: (u.user_metadata && u.user_metadata.full_name) || u.email } : null);
+if (sb) {
+  sb.auth.getSession().then(({ data }) => { me = toMe(data.session && data.session.user); emit('auth:change', me); });
+  sb.auth.onAuthStateChange((_e, s) => { const next = toMe(s && s.user); if ((next && next.id) !== (me && me.id)) { me = next; emit('auth:change', me); } });
 }
-const norm = (e) => String(e || '').trim().toLowerCase();
-
 export const auth = {
-  current() {
-    const s = read(K.session, null);
-    if (!s) return null;
-    const u = read(K.users, {})[s.email];
-    return u ? { email: s.email, name: u.name, phone: u.phone || '', created: u.created } : null;
-  },
+  ready: sbReady,
+  current() { return me; },
+  async user() { if (!sb) return null; const { data } = await sb.auth.getSession(); me = toMe(data.session && data.session.user); return me; },
   async signUp({ name, email, password, phone }) {
-    email = norm(email);
-    if (!name || name.trim().length < 2) throw new Error('Enter your name.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Enter a valid email.');
-    if (!password || password.length < 8) throw new Error('Use at least 8 characters for the password.');
-    const users = read(K.users, {});
-    if (users[email]) throw new Error('That email already has a demo account here. Sign in instead.');
-    const salt = crypto.getRandomValues(new Uint32Array(2)).join('');
-    users[email] = { name: name.trim(), phone: (phone || '').trim(), salt, pw: await hash(password, salt), created: new Date().toISOString() };
-    write(K.users, users); write(K.session, { email }); emit('auth:change', this.current());
-    return this.current();
+    if (!sb) throw new Error('Accounts are not connected yet.');
+    await api('/api/auth/signup', { name, email, password, phone });
+    return this.signIn({ email, password });
   },
   async signIn({ email, password }) {
-    email = norm(email);
-    const u = read(K.users, {})[email];
-    if (!u || (await hash(password || '', u.salt)) !== u.pw) throw new Error('Email or password is wrong.');
-    write(K.session, { email }); emit('auth:change', this.current());
-    return this.current();
+    if (!sb) throw new Error('Accounts are not connected yet.');
+    const { data, error } = await sb.auth.signInWithPassword({ email: String(email || '').trim().toLowerCase(), password: password || '' });
+    if (error) throw new Error(/invalid/i.test(error.message) ? 'Email or password is wrong.' : error.message);
+    me = toMe(data.user); emit('auth:change', me); return me;
   },
-  signOut() { try { localStorage.removeItem(K.session); } catch {} emit('auth:change', null); },
-  update({ name, phone }) {
-    const s = read(K.session, null); if (!s) return;
-    const users = read(K.users, {}); if (!users[s.email]) return;
-    if (name) users[s.email].name = name.trim();
-    users[s.email].phone = (phone || '').trim();
-    write(K.users, users); emit('auth:change', this.current());
-  },
-  deleteAccount() {
-    const s = read(K.session, null); if (!s) return;
-    const users = read(K.users, {}); delete users[s.email]; write(K.users, users);
-    const orders = read(K.orders, {}); delete orders[s.email]; write(K.orders, orders);
-    try { const r = JSON.parse(localStorage.getItem('fit.ready.v1') || '{}'); delete r[s.email]; localStorage.setItem('fit.ready.v1', JSON.stringify(r)); } catch {}
-    this.signOut();
-  },
-};
-
-/* ---------- Orders (demo) ---------- */
-export const orders = {
-  list(email) { return (read(K.orders, {})[norm(email)] || []).slice().reverse(); },
-  place({ email, name, contact, items, notes }) {
-    const all = read(K.orders, {});
-    const key = norm(email) || '_guest';
-    const id = 'FIT-DEMO-' + Date.now().toString(36).toUpperCase().slice(-6);
-    const subtotal = items.reduce((n, i) => n + i.price * i.qty, 0);
-    const order = { id, placed: new Date().toISOString(), name, contact, items, subtotal, notes: notes || '', status: 'Demo — not charged' };
-    (all[key] = all[key] || []).push(order);
-    write(K.orders, all);
-    try { sessionStorage.setItem('fit.lastOrder', JSON.stringify(order)); } catch {}
-    return order;
-  },
-  last() { try { return JSON.parse(sessionStorage.getItem('fit.lastOrder')); } catch { return null; } },
+  async forgot(email) { return api('/api/auth/forgot', { email }); },
+  async signOut() { if (sb) await sb.auth.signOut(); me = null; emit('auth:change', null); },
 };
 
 /* ---------- Header badges ---------- */

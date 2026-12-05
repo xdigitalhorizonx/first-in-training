@@ -32,7 +32,6 @@ const others = products.filter((x) => x.slug !== p.slug);
             <button class="btn" type="submit">{p.recurring ? 'Add membership to cart' : 'Add to cart'}</button>
             <p class="pdp__added" aria-live="polite" data-added></p>
           </form>
-          <p class="notice notice--demo"><b>Demo store.</b> Checkout here takes no payment and books nothing. The live store still takes real orders.</p>
           {p.parq && <p class="pdp__small">After you buy, F.I.T. asks you to fill out the <a href={p.parq} rel="noopener">PAR-Q health form</a>.</p>}
         </div>
       </div>

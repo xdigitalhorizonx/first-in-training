@@ -1,41 +1,49 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Checkout (demo)" description="Demo checkout for F.I.T. programs. No payment is taken." path="/checkout" demo crumbs={[{ name: 'Cart', path: '/cart' }, { name: 'Checkout', path: '/checkout' }]}>
+<Base title="Checkout" description="Check out your F.I.T. sessions, plans and membership." path="/checkout" noindex crumbs={[{ name: 'Cart', path: '/cart' }, { name: 'Checkout', path: '/checkout' }]}>
   <section class="phero phero--plain">
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a><span>/</span><a href="/cart">Cart</a><span>/</span><span>Checkout</span></div>
       <h1>Checkout</h1>
-      <p class="lede">Demo checkout. Nothing is charged and no card is asked for.</p>
     </div>
   </section>
   <section class="section bg-concrete grain">
     <div class="wrap co-grid">
-      <form class="tag co-form" data-co novalidate>
-        <div data-signed-in hidden class="notice" style="margin-bottom:var(--s3)"></div>
-        <div data-guest class="notice" style="margin-bottom:var(--s3)">Have a demo account? <a href="/account?next=/checkout">Sign in</a> to save this order to your history.</div>
-        <h3>Your details</h3>
-        <div class="co-fields">
-          <div class="field"><label for="co-name">Full name</label><input id="co-name" name="name" autocomplete="name" required /><span class="msg"></span></div>
-          <div class="field"><label for="co-email">Email</label><input id="co-email" name="email" type="email" autocomplete="email" required /><span class="msg"></span></div>
-          <div class="field"><label for="co-phone">Phone (optional)</label><input id="co-phone" name="phone" type="tel" autocomplete="tel" /><span class="msg"></span></div>
-          <div class="field"><label for="co-notes">Anything we should know? (optional)</label><textarea id="co-notes" name="notes" placeholder="Department you're applying to, test dates, injuries we should plan around…"></textarea></div>
+      <div class="tag co-form" data-co aria-busy="true">
+        <p data-co-loading>Checking your cart…</p>
+        <div data-co-body hidden>
+          <p class="notice" data-co-who></p>
+          <div class="notice" data-co-problems hidden role="alert"></div>
+
+          <fieldset class="co-credits" data-co-credits hidden>
+            <legend>Session credits</legend>
+            <label><input type="checkbox" data-use-credits /> <span data-credits-label></span></label>
+          </fieldset>
+
+          <div data-co-membership hidden class="notice">
+            <b>Membership:</b> <span data-mem-text></span> Your card is saved with Square so it can renew each month. Cancel any time from your account.
+          </div>
+
+          <div data-co-pay hidden>
+            <h3>Payment</h3>
+            <p class="hint">Card details go straight to Square. F.I.T. never sees your full card number.</p>
+            <div data-card class="co-card"></div>
+          </div>
+          <p data-co-free hidden class="notice">Nothing to pay today.</p>
+          <div data-co-offline hidden class="notice" role="status"></div>
+          <p class="msg" data-co-err role="alert" style="color:var(--engine)"></p>
+          <label class="co-terms"><input type="checkbox" data-terms /> <span>I agree to the <a href="/policies/enrollment-conduct-safety">enrollment, conduct and safety policy</a>. Sales are final.</span></label>
+          <button class="btn" type="button" data-place disabled style="margin-top:var(--s3)">Place order</button>
         </div>
-        <fieldset class="first-free">
-          <legend>First group session</legend>
-          <label><input type="checkbox" name="firstFree" /> This is my first F.I.T. session (it's free)</label>
-        </fieldset>
-        <h3 style="margin-top:var(--s4)">Payment</h3>
-        <div class="notice notice--demo"><b>Demo mode:</b> the live store will take Cash App, Apple Pay, Google Pay and cards here. This preview places a demo order and charges nothing.</div>
-        <p class="msg" data-co-err role="alert" style="color:var(--engine)"></p>
-        <button class="btn" type="submit" style="margin-top:var(--s3)">Place demo order</button>
-      </form>
+      </div>
       <aside class="tag" data-co-summary>
         <h3>Order</h3>
         <div data-co-lines></div>
-        <div class="co-total"><span>Subtotal</span><span class="price" data-co-sub></span></div>
-        <div class="co-total" data-co-discount hidden><span>First session free</span><span class="price" data-co-disc></span></div>
-        <div class="co-total big"><span>Total today</span><span class="price" data-co-total></span></div>
+        <div class="co-total"><span>Subtotal</span><span class="price" data-co-sub>…</span></div>
+        <div class="co-total" data-co-discount hidden><span>Discounts</span><span class="price" data-co-disc></span></div>
+        <div class="co-total big"><span>Total today</span><span class="price" data-co-total>…</span></div>
+        <div class="co-total" data-co-recurring hidden><span>Then monthly</span><span class="price" data-co-rec></span></div>
         <a href="/cart" class="link-arrow" style="margin-top:12px">Edit cart</a>
       </aside>
     </div>
@@ -43,55 +51,100 @@ import Base from '../layouts/Base.astro';
   <style>
     .co-grid { display: grid; grid-template-columns: 1fr 400px; gap: var(--s5); align-items: start; }
     @media (max-width: 900px) { .co-grid { grid-template-columns: 1fr; } }
-    .co-fields { display: grid; gap: var(--s3); }
-    .first-free { border: 0; padding: 0; margin: var(--s3) 0 0; }
-    .first-free legend { font-family: var(--f-mono); font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; margin-bottom: 8px; }
-    .first-free label { display: flex; gap: 10px; align-items: center; }
-    .first-free input { width: 20px; height: 20px; accent-color: var(--engine); }
+    .co-credits { border: 0; padding: 0; margin: var(--s3) 0; }
+    .co-credits legend, .co-form h3 { font-family: var(--f-mono); font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; margin: var(--s3) 0 8px; }
+    .co-credits label, .co-terms { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; padding-top: 10px; }
+    .co-credits input, .co-terms input { width: 20px; height: 20px; flex: none; accent-color: var(--engine); margin-top: 2px; }
+    .co-card { min-height: 90px; margin-top: 8px; }
     .co-total { display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); }
     .co-total.big { font-weight: 800; font-size: 1.15rem; }
     :global(.co-line) { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: .95rem; }
+    :global(.co-line small) { display: block; color: var(--steel); font-size: .82rem; }
+    .btn[disabled] { opacity: .55; cursor: not-allowed; }
   </style>
   <script>
-    import { cart, auth, orders, money } from '../scripts/store.js';
-    const form = document.querySelector('[data-co]');
-    const items = cart.items();
-    if (!items.length) location.replace('/cart');
+    import { cart, money } from '../scripts/store.js';
+    import { sb, session, api } from '../scripts/sb.js';
+    import { mountCard, payConfig } from '../scripts/square-pay.js';
+
+    const $ = (s) => document.querySelector(s);
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const lines = document.querySelector('[data-co-lines]');
-    lines.innerHTML = items.map((i) => `<div class="co-line"><span>${i.qty} × ${esc(i.name)}${i.variant ? ' · ' + esc(i.variant) : ''}</span><span class="price">${money(i.price * i.qty)}${i.recurring ? '/mo' : ''}</span></div>`).join('');
-    const firstFree = form.querySelector('[name=firstFree]');
-    const groupItem = () => items.find((i) => i.id === 'group-training-session' || i.id.startsWith('event-'));
-    function totals() {
-      const sub = cart.subtotal();
-      const g = groupItem();
-      const disc = firstFree.checked && g ? g.price : 0;
-      document.querySelector('[data-co-sub]').textContent = money(sub);
-      document.querySelector('[data-co-discount]').hidden = !disc;
-      document.querySelector('[data-co-disc]').textContent = '−' + money(disc);
-      document.querySelector('[data-co-total]').textContent = money(sub - disc);
-      return { sub, disc };
+    const err = (m) => { $('[data-co-err]').textContent = m || ''; };
+    let priced = null, card = null, busy = false, cfg = {};
+
+    async function start() {
+      if (!cart.items().length) return location.replace('/cart');
+      if (!sb) { $('[data-co-loading]').textContent = 'Accounts are not connected yet, so checkout is closed. Please contact F.I.T. to book.'; return; }
+      const s = await session();
+      // Cart works signed out; checkout needs an account.
+      if (!s) return location.replace('/account?next=/checkout&tab=up');
+      cfg = await payConfig();
+      $('[data-co-who]').textContent = `Signed in as ${s.user.email}. Your order will show in your account.`;
+      await quote();
+      $('[data-co-loading]').hidden = true; $('[data-co-body]').hidden = false; $('[data-co]').setAttribute('aria-busy', 'false');
     }
-    firstFree.addEventListener('change', totals); totals();
-    const u = auth.current();
-    if (u) {
-      form.name.value = u.name; form.email.value = u.email; form.phone.value = u.phone || '';
-      const si = document.querySelector('[data-signed-in]'); si.hidden = false; si.textContent = `Signed in as ${u.name} (${u.email}). This order will show in your account.`;
-      document.querySelector('[data-guest]').hidden = true;
+
+    async function quote() {
+      priced = await api('/api/checkout/quote', { items: cart.items(), useCredits: $('[data-use-credits]').checked });
+      paint();
     }
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      let ok = true;
-      form.querySelectorAll('.field').forEach((f) => f.classList.remove('err'));
-      const need = [['name', (v) => v.trim().length > 1, 'Enter your name.'], ['email', (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Enter a valid email.']];
-      need.forEach(([n, test, msg]) => { const el = form[n]; const f = el.closest('.field'); if (!test(el.value)) { ok = false; f.classList.add('err'); f.querySelector('.msg').textContent = msg; } else f.querySelector('.msg').textContent = ''; });
-      if (!ok) { form.querySelector('.err input')?.focus(); return; }
-      const { disc } = totals();
-      const order = orders.place({ email: u ? u.email : form.email.value, name: form.name.value, contact: { email: form.email.value, phone: form.phone.value }, items: cart.items(), notes: form.notes.value + (disc ? ' [first session free applied]' : '') });
-      order.discount = disc;
-      try { sessionStorage.setItem('fit.lastOrder', JSON.stringify(order)); } catch {}
-      cart.clear();
-      location.href = '/order-confirmed';
+
+    function paint() {
+      const p = priced;
+      // Drop anything the server says can't be bought, so the cart matches the order.
+      const keep = new Set(p.lines.map((l) => l.key));
+      for (const i of cart.items()) if (!keep.has(i.id + '|' + (i.variant || ''))) cart.setQty(i.key, 0);
+      if (!p.lines.length) { $('[data-co-problems]').hidden = false; $('[data-co-problems]').textContent = p.problems.join(' ') || 'Your cart is empty.'; $('[data-place]').disabled = true; }
+      else { $('[data-co-problems]').hidden = !p.problems.length; $('[data-co-problems]').textContent = p.problems.join(' '); }
+
+      $('[data-co-lines]').innerHTML = p.lines.map((l) => `<div class="co-line"><span>${l.qty > 1 ? l.qty + ' × ' : ''}${esc(l.name)}${l.variant ? `<small>${esc(l.variant)}</small>` : ''}${l.note ? `<small>${esc(l.note)}</small>` : ''}</span><span class="price">${l.kind === 'membership' ? money(l.unit_cents) + '/mo' : (l.discount_cents ? `<s>${money(l.unit_cents * l.qty)}</s> ` : '') + money(l.line_cents)}</span></div>`).join('');
+      $('[data-co-sub]').textContent = money(p.subtotal);
+      $('[data-co-discount]').hidden = !p.discount; $('[data-co-disc]').textContent = '−' + money(p.discount);
+      $('[data-co-total]').textContent = money(p.total);
+      $('[data-co-recurring]').hidden = !p.membership; if (p.membership) $('[data-co-rec]').textContent = money(p.recurringCents);
+      $('[data-co-membership]').hidden = !p.membership;
+      if (p.membership) $('[data-mem-text]').textContent = `${money(p.recurringCents)} a month, first month charged today by Square.`;
+
+      const hasSeats = p.lines.some((l) => l.kind === 'event');
+      $('[data-co-credits]').hidden = !(p.creditBalance > 0 && hasSeats);
+      $('[data-credits-label]').textContent = `Use my session credits (${p.creditBalance} available, 1 per group session)`;
+
+      const needsCard = p.total > 0 || !!p.membership;
+      const offline = needsCard && (!cfg.payments || (p.membership && !cfg.membership));
+      $('[data-co-offline]').hidden = !offline;
+      if (offline) $('[data-co-offline]').textContent = p.membership && cfg.payments ? 'Membership sign-up is not connected yet. Please contact F.I.T., or remove it from your cart.' : 'Online payments are not connected yet. Please contact F.I.T. to book.';
+      $('[data-co-free]').hidden = needsCard || !p.lines.length;
+      $('[data-co-pay]').hidden = !needsCard || offline;
+      $('[data-place]').textContent = needsCard ? `Pay ${money(p.total)}${p.membership ? ' and start membership' : ''}` : 'Confirm booking';
+      if (needsCard && !offline && !card) mountCard($('[data-card]'), { amountCents: p.total, intent: p.membership ? 'STORE' : 'CHARGE' }).then((c) => { card = c; ready(); }).catch((e) => err(e.message));
+      ready(offline);
+    }
+
+    function ready(offline) {
+      const p = priced; const needsCard = p && (p.total > 0 || !!p.membership);
+      $('[data-place]').disabled = busy || !p || !p.lines.length || offline || !$('[data-terms]').checked || (needsCard && !card);
+    }
+
+    $('[data-terms]').addEventListener('change', () => ready(!$('[data-co-offline]').hidden));
+    $('[data-use-credits]').addEventListener('change', () => quote().catch((e) => err(e.message)));
+
+    $('[data-place]').addEventListener('click', async () => {
+      if (busy) return; busy = true; err(''); ready();
+      const btn = $('[data-place]'); const label = btn.textContent; btn.textContent = 'Working…';
+      try {
+        const needsCard = priced.total > 0 || !!priced.membership;
+        const tok = needsCard ? await card.tokenize(priced.total) : {};
+        const res = await api('/api/checkout/pay', { items: cart.items(), useCredits: $('[data-use-credits]').checked, expectTotal: priced.total, ...tok });
+        try { sessionStorage.setItem('fit.lastOrder', JSON.stringify({ ...res.order, lines: priced.lines, membershipNote: res.membershipNote || null })); } catch {}
+        cart.clear();
+        location.href = '/order-confirmed';
+      } catch (e) {
+        if (e.status === 409 && e.data && e.data.priced) { priced = e.data.priced; paint(); }
+        err(e.message);
+        btn.textContent = label; busy = false; ready();
+      }
     });
+
+    start().catch((e) => { $('[data-co-loading]').textContent = e.message; });
   </script>
 </Base>

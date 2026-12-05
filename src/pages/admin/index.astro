@@ -1,0 +1,819 @@
+---
+// Owners' admin. A static shell; everything loads from /api/admin/* after an admin signs in.
+// Its own page (not Base.astro) so the public header, footer and floating buttons stay out of the way.
+import '../../styles/global.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#191716" />
+    <title>Admin | F.I.T.</title>
+    <link rel="icon" href="/favicon-64.png" type="image/png" />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/anybody-latin-500-900.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/instrument-sans-latin-400-700.woff2" crossorigin />
+  </head>
+  <body class="adm">
+    <header class="adm-top">
+      <div class="adm-top__in">
+        <a class="adm-brand" href="/admin">F.I.T. <span>Admin</span></a>
+        <div class="adm-who" data-who hidden>
+          <span data-who-email></span>
+          <button type="button" class="adm-link" data-signout>Sign out</button>
+        </div>
+        <a class="adm-link adm-site" href="/">View site</a>
+      </div>
+      <nav class="adm-tabs" data-tabs hidden aria-label="Admin sections">
+        <button type="button" data-tab="customers" aria-current="page">Customers</button>
+        <button type="button" data-tab="events">Events</button>
+        <button type="button" data-tab="orders">Orders</button>
+        <button type="button" data-tab="activity">Activity</button>
+      </nav>
+    </header>
+
+    <main class="adm-main" id="main">
+      <!-- Sign-in / gate -->
+      <section class="adm-gate" data-gate>
+        <div class="adm-card" data-gate-loading><p>Loading…</p></div>
+
+        <div class="adm-card" data-gate-off hidden>
+          <h1 class="adm-h1">Admin</h1>
+          <p class="notice">Accounts are not connected yet. Add the Supabase keys to the site settings, then reload.</p>
+        </div>
+
+        <form class="adm-card adm-form" data-signin hidden novalidate>
+          <h1 class="adm-h1">Admin sign in</h1>
+          <div class="field"><label for="si-email">Email</label><input id="si-email" name="email" type="email" autocomplete="username" required /></div>
+          <div class="field"><label for="si-pass">Password</label><input id="si-pass" name="password" type="password" autocomplete="current-password" required /></div>
+          <p class="adm-err" data-err role="alert"></p>
+          <button class="btn btn--dark btn--noarrow" type="submit">Sign in</button>
+          <button class="adm-link" type="button" data-forgot>Forgot password?</button>
+        </form>
+
+        <div class="adm-card" data-notadmin hidden>
+          <h1 class="adm-h1">Not an admin</h1>
+          <p>This account isn't an admin: <b data-notadmin-email></b></p>
+          <p class="adm-muted">Ask an owner to make you an admin from the Customers tab.</p>
+          <button class="btn btn--dark btn--sm btn--noarrow" type="button" data-signout>Sign out</button>
+        </div>
+      </section>
+
+      <!-- Customers -->
+      <section class="adm-pane adm-cust" data-pane="customers" hidden>
+        <div class="adm-cust__list">
+          <div class="adm-bar">
+            <label class="sr-only" for="c-q">Search customers</label>
+            <input id="c-q" class="adm-input" type="search" placeholder="Search name, email or phone" autocomplete="off" data-c-q />
+            <button class="btn btn--sm btn--noarrow" type="button" data-c-add>Add customer</button>
+          </div>
+          <div data-c-list aria-live="polite"></div>
+        </div>
+        <div class="adm-cust__detail" data-c-detail hidden></div>
+      </section>
+
+      <!-- Events -->
+      <section class="adm-pane" data-pane="events" hidden>
+        <div class="adm-bar">
+          <div class="adm-seg" role="group" aria-label="Which events">
+            <button type="button" data-e-scope="upcoming" aria-pressed="true">Upcoming</button>
+            <button type="button" data-e-scope="past" aria-pressed="false">Past</button>
+          </div>
+          <button class="btn btn--sm btn--noarrow" type="button" data-e-new>New event</button>
+        </div>
+        <div data-e-list></div>
+        <div class="adm-roster" data-roster hidden></div>
+      </section>
+
+      <!-- Orders -->
+      <section class="adm-pane" data-pane="orders" hidden>
+        <div class="adm-bar">
+          <label class="sr-only" for="o-status">Filter by status</label>
+          <select id="o-status" class="adm-input adm-select" data-o-status>
+            <option value="">All orders</option>
+            <option value="paid">Paid</option>
+            <option value="partially_refunded">Partly refunded</option>
+            <option value="refunded">Refunded</option>
+            <option value="pending">Pending</option>
+            <option value="failed">Failed</option>
+          </select>
+          <button class="btn btn--dark btn--sm btn--noarrow" type="button" data-o-reload>Reload</button>
+        </div>
+        <div data-o-list></div>
+      </section>
+
+      <!-- Activity -->
+      <section class="adm-pane" data-pane="activity" hidden>
+        <div class="adm-bar"><p class="adm-muted" style="margin:0">Every change made in admin, newest first.</p><button class="btn btn--dark btn--sm btn--noarrow" type="button" data-a-reload>Reload</button></div>
+        <div data-a-list></div>
+        <button class="btn btn--dark btn--sm btn--noarrow" type="button" data-a-more hidden>Load older</button>
+      </section>
+    </main>
+
+    <dialog class="adm-modal" data-modal>
+      <form method="dialog" class="adm-form" data-modal-form novalidate>
+        <div class="adm-modal__head"><h2 class="adm-h2" data-modal-title></h2><button type="button" class="adm-x" data-modal-close aria-label="Close">×</button></div>
+        <div data-modal-body></div>
+        <p class="adm-err" data-modal-err role="alert"></p>
+        <div class="adm-modal__foot">
+          <button type="button" class="btn btn--dark btn--sm btn--noarrow adm-ghost" data-modal-close>Close</button>
+          <button type="submit" class="btn btn--sm btn--noarrow" data-modal-ok>Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="adm-toast" role="status" aria-live="polite" data-toast hidden></div>
+
+    <style is:global>
+      .adm { background: var(--stone-100); min-height: 100vh; font-size: .95rem; line-height: 1.45; }
+      .adm p { max-width: none; }
+      .adm-top { background: var(--char); color: var(--on-dark); position: sticky; top: 0; z-index: 30; box-shadow: 0 2px 0 var(--signal); }
+      .adm-top__in { display: flex; align-items: center; gap: 12px; padding: 8px 16px; min-height: 56px; flex-wrap: wrap; }
+      .adm-brand { font-family: var(--f-display); font-weight: 900; font-stretch: 120%; letter-spacing: .08em; text-decoration: none; color: #fff; font-size: 1.15rem; }
+      .adm-brand span { color: var(--signal-hi); font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; margin-left: 4px; }
+      .adm-who { margin-left: auto; display: flex; gap: 10px; align-items: center; font-size: .85rem; min-width: 0; }
+      .adm-who [data-who-email] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40vw; }
+      .adm-site { font-size: .85rem; }
+      .adm-who[hidden] + .adm-site { margin-left: auto; }
+      .adm-link { background: none; border: 0; padding: 0 4px; min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+      .adm-tabs { display: flex; overflow-x: auto; padding: 0 8px; gap: 2px; scrollbar-width: none; }
+      .adm-tabs button { background: none; border: 0; color: var(--on-dark); padding: 0 14px; min-height: 44px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .8rem; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+      .adm-tabs button[aria-current='page'] { color: #fff; border-bottom-color: var(--signal); }
+      .adm-main { padding: 16px; max-width: 1400px; margin: 0 auto; }
+      .adm-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+      .adm-gate { display: grid; place-items: start center; padding-top: 6vh; }
+      .adm-gate .adm-card { width: min(440px, 100%); }
+      .adm .adm-h1 { font-size: 1.6rem; margin-bottom: 14px; }
+      .adm .adm-h2 { font-size: 1.15rem; margin: 0; text-transform: uppercase; font-stretch: 110%; }
+      .adm-h3 { font-family: var(--f-display); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 800; color: var(--stone-600); margin: 0 0 8px; display: flex; gap: 8px; align-items: center; }
+      .adm-h3::before { content: ''; width: 14px; height: 7px; background: var(--signal); transform: skewX(var(--skew)); }
+      .adm-form { display: grid; gap: 12px; }
+      .adm-form .field input, .adm-form .field select, .adm-form .field textarea { padding: 10px 12px; min-height: 44px; }
+      .adm-form .field textarea { min-height: 80px; }
+      .adm-err { color: var(--signal-ink); font-weight: 600; margin: 0; min-height: 0; }
+      .adm-err:empty { display: none; }
+      .adm-muted { color: var(--stone-600); font-size: .86rem; }
+      .adm-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; justify-content: space-between; }
+      .adm-input { flex: 1 1 220px; min-height: 44px; padding: 8px 12px; border: 1.5px solid var(--stone-200); border-radius: var(--radius); background: #fff; }
+      .adm-select { flex: 0 1 220px; }
+      .adm-seg { display: inline-flex; border: 1.5px solid var(--char); border-radius: var(--radius); overflow: hidden; }
+      .adm-seg button { min-height: 44px; padding: 0 16px; background: #fff; border: 0; font-weight: 700; cursor: pointer; }
+      .adm-seg button[aria-pressed='true'] { background: var(--char); color: #fff; }
+      .adm .btn { font-size: .82rem; }
+      .adm-ghost { --bg: var(--stone-200); --fg: var(--char); }
+      .adm-danger { --bg: var(--engine-deep); }
+      .adm-row-btn { min-height: 44px; padding: 0 12px; border: 1.5px solid var(--stone-200); background: #fff; border-radius: var(--radius); font-weight: 600; cursor: pointer; font-size: .85rem; }
+      .adm-row-btn:hover { border-color: var(--char-600); }
+      .adm-row-btn.is-danger { color: var(--signal-ink); }
+      .adm-row-btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+      /* Lists */
+      .adm-list { display: grid; gap: 6px; }
+      .adm-item { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; text-align: left; width: 100%; font: inherit; color: inherit; }
+      button.adm-item { cursor: pointer; min-height: 56px; }
+      button.adm-item:hover, button.adm-item.is-on { border-color: var(--char); box-shadow: inset 4px 0 0 var(--signal); }
+      .adm-item__main { min-width: 0; }
+      .adm-item__t { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+      .adm-item__s { color: var(--stone-600); font-size: .84rem; overflow: hidden; text-overflow: ellipsis; display: block; }
+      .adm-item__side { text-align: right; font-size: .84rem; display: grid; gap: 2px; justify-items: end; }
+      .adm-item__acts { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+      .adm-pill { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; background: var(--stone-200); color: var(--char); white-space: nowrap; }
+      .adm-pill.ok { background: #dcefdc; color: #1d5a24; }
+      .adm-pill.warn { background: #fbe9c9; color: #7a4a05; }
+      .adm-pill.bad { background: #f8d9d6; color: #8c1710; }
+      .adm-pill.red { background: var(--signal-ink); color: #fff; }
+      .adm-empty { background: #fff; border: 1.5px dashed var(--stone-200); border-radius: var(--radius); padding: 18px; color: var(--stone-600); text-align: center; }
+      .adm-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+      .adm-table th, .adm-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      .adm-table th { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--stone-600); }
+      .adm-scroll { overflow-x: auto; }
+      .num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+      /* Customers split view */
+      .adm-cust { display: grid; gap: 16px; }
+      @media (min-width: 980px) {
+        .adm-cust { grid-template-columns: minmax(320px, 400px) 1fr; align-items: start; }
+        .adm-cust__detail { position: sticky; top: 120px; max-height: calc(100vh - 136px); overflow: auto; }
+      }
+      @media (max-width: 979px) { .adm-cust.has-detail .adm-cust__list { display: none; } }
+      .adm-cust__detail { display: grid; gap: 12px; }
+      .adm-cust > *, .adm-cust__detail > *, .adm-inline .field, .adm-grid2 > * { min-width: 0; }
+      .adm select { max-width: 100%; text-overflow: ellipsis; }
+      .adm-sec { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+      .adm-head { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
+      .adm-av { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: var(--char); color: #fff; display: grid; place-items: center; font-family: var(--f-display); font-weight: 900; font-size: 1.5rem; }
+      .adm-head__n { font-size: 1.25rem; font-weight: 800; font-family: var(--f-display); text-transform: uppercase; line-height: 1.05; word-break: break-word; }
+      .adm-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+      .adm-grid2 { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+      .adm-inline { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+      .adm-inline .field { flex: 1 1 140px; }
+      .adm-inline .field input, .adm-inline .field select { padding: 10px 12px; min-height: 44px; }
+      .adm-big { font-family: var(--f-display); font-size: 2rem; font-weight: 900; line-height: 1; }
+      .adm-order { border-top: 1px solid var(--line); padding: 10px 0; }
+      .adm-order:first-of-type { border-top: 0; }
+      .adm-order__top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+      .adm-order ul { margin: 6px 0 0; padding-left: 18px; font-size: .86rem; }
+      .adm-back { display: none; }
+      @media (max-width: 979px) { .adm-back { display: inline-flex; } }
+
+      /* Roster */
+      .adm-roster { margin-top: 16px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+      .adm-print-only { display: none; }
+
+      /* Modal */
+      .adm-modal { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px); border: 0; border-radius: var(--radius); padding: 0; box-shadow: var(--shadow-lg); }
+      .adm-modal::backdrop { background: rgba(17,16,15,.55); }
+      .adm-modal form { padding: 16px; }
+      .adm-modal__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .adm-modal__foot { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; position: sticky; bottom: -16px; background: #fff; padding: 10px 0; }
+      .adm-x { width: 44px; height: 44px; border: 0; background: none; font-size: 1.6rem; cursor: pointer; }
+      .adm-check { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; cursor: pointer; }
+      .adm-check input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--signal-ink); }
+
+      .adm-toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: var(--char); color: #fff; padding: 12px 16px; border-radius: var(--radius); box-shadow: var(--shadow-lg); z-index: 60; max-width: calc(100vw - 32px); font-weight: 600; border-left: 4px solid var(--signal); }
+      .adm-toast.is-bad { background: var(--engine-deep); }
+
+      /* Print: only the roster */
+      @media print {
+        body.adm.printing > *:not(main), body.adm.printing .adm-main > *:not([data-pane='events']), body.adm.printing [data-pane='events'] > *:not([data-roster]) { display: none !important; }
+        body.adm.printing { background: #fff; }
+        body.adm.printing .adm-main { padding: 0; }
+        body.adm.printing .adm-roster { border: 0; padding: 0; margin: 0; }
+        body.adm.printing .adm-noprint { display: none !important; }
+        body.adm.printing .adm-print-only { display: block; }
+        body.adm.printing th.adm-print-only, body.adm.printing td.adm-print-only { display: table-cell; }
+        body.adm.printing .adm-table { font-size: 11pt; }
+        body.adm.printing .adm-table td.sign { width: 22%; }
+      }
+    </style>
+
+    <script>
+      import { sb, sbReady, api } from '../../scripts/sb.js';
+      import { auth } from '../../scripts/store.js';
+
+      const TZ = 'America/Los_Angeles';
+      const $ = (s, el = document) => el.querySelector(s);
+      const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const usd = (c) => ((c || 0) / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+      const fDay = (iso) => (iso ? new Date(iso).toLocaleDateString('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : '');
+      const fTime = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }) : '');
+      const fDT = (iso) => (iso ? fDay(iso) + ', ' + fTime(iso) : '');
+      // Plain YYYY-MM-DD dates (no time) shown as-is in words, without shifting a day.
+      const fDate = (d) => (d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' }) : '');
+      const vegasParts = (iso) => {
+        const p = {}; for (const x of new Intl.DateTimeFormat('en-CA', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(iso))) p[x.type] = x.value;
+        return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+      };
+      const EMS = { none: 'None', in_training: 'In training', emr: 'EMR', emt: 'EMT', aemt: 'AEMT', paramedic: 'Paramedic' };
+      const PAID = { card: 'Card', credit: 'Credit', first_free: 'First free', member: 'Member', admin: 'Added by admin' };
+      const ORDER_PILL = { paid: 'ok', refunded: 'bad', partially_refunded: 'warn', pending: '', failed: 'bad' };
+      const pill = (text, cls = '') => `<span class="adm-pill ${cls}">${esc(text)}</span>`;
+      const empty = (t) => `<div class="adm-empty">${esc(t)}</div>`;
+      const errBox = (e) => `<div class="adm-empty" role="alert">${esc(e.message || e)}</div>`;
+
+      let me = null;
+      let conn = { square: false, email: false };
+
+      /* ---------- Toast ---------- */
+      let toastT;
+      function toast(msg, bad = false) {
+        const t = $('[data-toast]'); t.textContent = msg; t.classList.toggle('is-bad', bad); t.hidden = false;
+        clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), bad ? 8000 : 4500);
+      }
+      const mailNote = (m, okText) => (!m ? '' : m.sent ? okText : `Email not sent: ${String(m.reason || 'unknown reason').replace(/\.$/, '')}.`);
+
+      /* ---------- Modal ---------- */
+      const dlg = $('[data-modal]');
+      let onOk = null;
+      function modal({ title, body, ok = 'Save', danger = false, submit }) {
+        $('[data-modal-title]').textContent = title;
+        $('[data-modal-body]').innerHTML = body;
+        $('[data-modal-err]').textContent = '';
+        const b = $('[data-modal-ok]');
+        b.textContent = ok; b.hidden = !submit; b.disabled = false; b.classList.toggle('adm-danger', danger);
+        onOk = submit;
+        dlg.showModal();
+        const first = $('[data-modal-body] input, [data-modal-body] select, [data-modal-body] textarea');
+        if (first) first.focus();
+        return $('[data-modal-body]');
+      }
+      $$('[data-modal-close]').forEach((x) => x.addEventListener('click', () => dlg.close()));
+      $('[data-modal-form]').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        if (!onOk) return dlg.close();
+        const b = $('[data-modal-ok]'); b.disabled = true;
+        $('[data-modal-err]').textContent = '';
+        try {
+          const keep = await onOk(new FormData(ev.target), $('[data-modal-body]'));
+          if (keep !== 'keep') dlg.close();
+        } catch (e) { $('[data-modal-err]').textContent = e.message || String(e); }
+        finally { b.disabled = false; }
+      });
+
+      // Run an action from a button: disable it while busy, show errors as a toast.
+      async function busy(btn, fn) {
+        if (btn) btn.disabled = true;
+        try { return await fn(); } catch (e) { toast(e.message || String(e), true); } finally { if (btn) btn.disabled = false; }
+      }
+
+      /* ---------- Gate ---------- */
+      const gate = (which) => {
+        for (const k of ['loading', 'off']) $(`[data-gate-${k}]`).hidden = which !== k;
+        $('[data-signin]').hidden = which !== 'signin';
+        $('[data-notadmin]').hidden = which !== 'notadmin';
+        $('[data-gate]').hidden = which === 'in';
+        $('[data-tabs]').hidden = which !== 'in';
+        if (which !== 'in') $$('[data-pane]').forEach((p) => (p.hidden = true));
+      };
+
+      async function boot() {
+        if (!sbReady) return gate('off');
+        const u = await auth.user();
+        $('[data-who]').hidden = !u;
+        if (!u) return gate('signin');
+        $('[data-who-email]').textContent = u.email;
+        try {
+          const r = await api('/api/admin/me');
+          me = r; conn = r.connected || conn;
+          gate('in');
+          showTab(location.hash.slice(1) || 'customers');
+        } catch (e) {
+          if (e.status === 403) { $('[data-notadmin-email]').textContent = u.email; gate('notadmin'); }
+          else if (e.status === 401) { await auth.signOut(); gate('signin'); }
+          else { gate('signin'); $('[data-err]').textContent = e.message; }
+        }
+      }
+
+      $('[data-signin]').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const f = new FormData(ev.target), btn = ev.target.querySelector('[type=submit]');
+        $('[data-err]').textContent = '';
+        btn.disabled = true;
+        try { await auth.signIn({ email: f.get('email'), password: f.get('password') }); await boot(); }
+        catch (e) { $('[data-err]').textContent = e.message; }
+        finally { btn.disabled = false; }
+      });
+      $('[data-forgot]').addEventListener('click', async () => {
+        const email = String($('#si-email').value || '').trim();
+        if (!email) { $('[data-err]').textContent = 'Type your email first, then tap "Forgot password?".'; return; }
+        try { const r = await auth.forgot(email); $('[data-err]').textContent = r.message || 'If that email has an account, a reset link is on its way.'; }
+        catch (e) { $('[data-err]').textContent = e.message; }
+      });
+      $$('[data-signout]').forEach((b) => b.addEventListener('click', async () => { await auth.signOut(); me = null; $('[data-who]').hidden = true; gate('signin'); }));
+
+      /* ---------- Tabs ---------- */
+      const loaded = {};
+      function showTab(name) {
+        if (!['customers', 'events', 'orders', 'activity'].includes(name)) name = 'customers';
+        $$('[data-tab]').forEach((b) => (b.getAttribute('data-tab') === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+        $$('[data-pane]').forEach((p) => (p.hidden = p.getAttribute('data-pane') !== name));
+        if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+        if (!loaded[name]) { loaded[name] = true; ({ customers: loadCustomers, events: loadEvents, orders: loadOrders, activity: loadActivity })[name](); }
+      }
+      $$('[data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.getAttribute('data-tab'))));
+
+      /* =====================================================================
+         Customers
+         ===================================================================== */
+      let cTimer, cSeq = 0, currentId = null;
+      async function loadCustomers() {
+        const q = $('[data-c-q]').value.trim();
+        const box = $('[data-c-list]'), seq = ++cSeq;
+        box.innerHTML = '<p class="adm-muted">Loading…</p>';
+        try {
+          const { customers } = await api('/api/admin/customers' + (q ? '?q=' + encodeURIComponent(q) : ''));
+          if (seq !== cSeq) return;
+          if (!customers.length) { box.innerHTML = empty(q ? 'No customers match that search.' : 'No customers yet.'); return; }
+          box.innerHTML = `<p class="adm-muted">${q ? `${customers.length} match${customers.length === 1 ? '' : 'es'}` : `Newest ${customers.length}`}</p><div class="adm-list">${customers.map((c) => `
+            <button type="button" class="adm-item${c.id === currentId ? ' is-on' : ''}" data-open="${esc(c.id)}">
+              <span class="adm-item__main"><span class="adm-item__t">${esc(c.full_name || '(no name)')} ${c.role === 'admin' ? pill('Admin', 'red') : ''}</span><span class="adm-item__s">${esc(c.email)}${c.phone ? ' · ' + esc(c.phone) : ''}</span><span class="adm-item__s">Joined ${esc(fDay(c.created_at))}</span></span>
+              <span class="adm-item__side">${memberPill(c.membership)}<span>${c.credits} credit${c.credits === 1 ? '' : 's'}</span></span>
+            </button>`).join('')}</div>`;
+        } catch (e) { if (seq === cSeq) box.innerHTML = errBox(e); }
+      }
+      function memberPill(m) {
+        if (!m) return pill('No membership');
+        if (['ACTIVE', 'PENDING'].includes(m.status)) return m.canceled_date ? pill('Member, ends ' + fDate(m.canceled_date), 'warn') : pill(m.status === 'ACTIVE' ? 'Member' : 'Member (pending)', 'ok');
+        if (m.status === 'PAUSED') return pill('Paused', 'warn');
+        return pill('Ex-member');
+      }
+      $('[data-c-q]').addEventListener('input', () => { clearTimeout(cTimer); cTimer = setTimeout(loadCustomers, 250); });
+      $('[data-c-list]').addEventListener('click', (ev) => { const b = ev.target.closest('[data-open]'); if (b) openCustomer(b.getAttribute('data-open')); });
+
+      $('[data-c-add]').addEventListener('click', () => {
+        modal({
+          title: 'Add customer', ok: 'Add customer',
+          body: `<div class="field"><label for="ac-n">Name</label><input id="ac-n" name="name" required maxlength="120" autocomplete="off"></div>
+            <div class="field"><label for="ac-e">Email</label><input id="ac-e" name="email" type="email" required autocomplete="off"></div>
+            <div class="field"><label for="ac-p">Phone</label><input id="ac-p" name="phone" type="tel" maxlength="40" autocomplete="off"></div>
+            <label class="adm-check"><input type="checkbox" name="invite" checked><span>Email them a set-password link${conn.email ? '' : ' <span class="adm-muted">(email is not connected yet, so this will not send)</span>'}</span></label>`,
+          submit: async (f) => {
+            const r = await api('/api/admin/customers', { name: f.get('name'), email: f.get('email'), phone: f.get('phone'), invite: f.get('invite') === 'on' });
+            toast('Customer added. ' + mailNote(r.mail, 'Set-password email sent.'), !!(r.mail && !r.mail.sent));
+            $('[data-c-q]').value = ''; await loadCustomers(); openCustomer(r.id);
+          },
+        });
+      });
+
+      async function openCustomer(id) {
+        currentId = id;
+        $$('[data-open]').forEach((b) => b.classList.toggle('is-on', b.getAttribute('data-open') === id));
+        const box = $('[data-c-detail]');
+        box.hidden = false; $('.adm-cust').classList.add('has-detail');
+        box.innerHTML = '<div class="adm-sec"><p class="adm-muted">Loading…</p></div>';
+        if (innerWidth < 980) scrollTo({ top: 0 });
+        try { renderCustomer(await api('/api/admin/customer?id=' + encodeURIComponent(id))); }
+        catch (e) { box.innerHTML = `<button class="adm-row-btn adm-back" type="button" data-back>← Back to list</button>` + errBox(e); }
+      }
+      const refresh = () => currentId && openCustomer(currentId);
+      function closeCustomer() { currentId = null; $('[data-c-detail]').hidden = true; $('.adm-cust').classList.remove('has-detail'); $$('[data-open]').forEach((b) => b.classList.remove('is-on')); }
+
+      function canRefund(o) { return !!o.square_payment_id && o.total_cents > 0 && ['paid', 'partially_refunded'].includes(o.status) && o.refunded_cents < o.total_cents; }
+      function orderHtml(o, withWho = false) {
+        const items = (o.order_items || []).map((i) => `<li>${esc(i.name)}${i.variant ? ' (' + esc(i.variant) + ')' : ''}${i.qty > 1 ? ' × ' + i.qty : ''} — ${i.kind === 'membership' ? 'billed monthly by Square' : esc(usd(i.line_cents))}${i.note ? ' · <span class="adm-muted">' + esc(i.note) + '</span>' : ''}</li>`).join('');
+        const why = !o.square_payment_id || o.total_cents <= 0 ? 'No card payment on this order' : '';
+        return `<div class="adm-order">
+          <div class="adm-order__top"><span><b>#${esc(o.number)}</b> · ${esc(fDT(o.created_at))}${withWho ? ' · ' + esc((o.profiles && o.profiles.full_name) || '') + ' <span class="adm-muted">' + esc(o.email) + '</span>' : ''}</span>
+          <span>${pill(o.status.replace('_', ' '), ORDER_PILL[o.status])} <b class="num">${esc(usd(o.total_cents))}</b></span></div>
+          ${o.refunded_cents ? `<div class="adm-muted">Refunded ${esc(usd(o.refunded_cents))}</div>` : ''}
+          ${o.credits_used ? `<div class="adm-muted">${o.credits_used} credit${o.credits_used === 1 ? '' : 's'} used</div>` : ''}
+          ${o.notes ? `<div class="adm-muted">Note: ${esc(o.notes)}</div>` : ''}
+          <ul>${items || '<li class="adm-muted">No items recorded</li>'}</ul>
+          <div class="adm-item__acts">
+            ${canRefund(o) ? `<button type="button" class="adm-row-btn" data-refund="${esc(o.id)}">Refund</button>` : why ? `<span class="adm-muted">${why}, nothing to refund.</span>` : ''}
+            ${o.receipt_url && /^https:\/\//.test(o.receipt_url) ? `<a class="adm-row-btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(o.receipt_url)}" target="_blank" rel="noopener">Square receipt</a>` : ''}
+          </div></div>`;
+      }
+
+      function renderCustomer(d) {
+        const p = d.profile, box = $('[data-c-detail]');
+        const initials = (p.full_name || p.email).split(/\s+/).map((s) => (s.match(/\p{L}/u) || [''])[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || '?';
+        const live = d.subscriptions.filter((s) => ['ACTIVE', 'PENDING', 'PAUSED'].includes(s.status));
+        const upcomingSeats = new Set(d.seats.filter((s) => s.status === 'reserved').map((s) => s.event_id));
+        const addable = d.upcoming.filter((e) => !upcomingSeats.has(e.id));
+        box.innerHTML = `
+          <button class="adm-row-btn adm-back" type="button" data-back>← Back to list</button>
+          <div class="adm-sec">
+            <div class="adm-head">
+              ${d.avatarUrl ? `<img class="adm-av" src="${esc(d.avatarUrl)}" alt="">` : `<div class="adm-av" aria-hidden="true">${esc(initials)}</div>`}
+              <div><div class="adm-head__n">${esc(p.full_name || '(no name)')}</div>
+                <div>${esc(p.email)}</div>
+                <div class="adm-muted">Joined ${esc(fDay(p.created_at))} ${p.role === 'admin' ? pill('Admin', 'red') : ''} ${p.first_free_used ? pill('First free used') : ''}</div></div>
+            </div>
+            <div class="adm-acts">
+              <button type="button" class="adm-row-btn" data-act="reset">Send password reset</button>
+              ${p.role === 'admin'
+                ? (d.isSelf ? `<button type="button" class="adm-row-btn" disabled title="You can't remove your own admin access">Remove admin</button>` : `<button type="button" class="adm-row-btn" data-act="unadmin">Remove admin</button>`)
+                : `<button type="button" class="adm-row-btn" data-act="admin">Make admin</button>`}
+              ${d.isSelf ? '' : `<button type="button" class="adm-row-btn is-danger" data-act="delete">Delete customer</button>`}
+            </div>
+          </div>
+
+          <form class="adm-sec adm-form" data-contact novalidate>
+            <h3 class="adm-h3">Contact</h3>
+            <div class="adm-grid2">
+              <div class="field"><label for="cd-n">Name</label><input id="cd-n" name="full_name" value="${esc(p.full_name)}" maxlength="120" required></div>
+              <div class="field"><label for="cd-p">Phone</label><input id="cd-p" name="phone" type="tel" value="${esc(p.phone)}" maxlength="40"></div>
+            </div>
+            <div><button class="btn btn--dark btn--sm btn--noarrow" type="submit">Save contact</button></div>
+          </form>
+
+          <div class="adm-sec">
+            <h3 class="adm-h3">EMS and certifications</h3>
+            <p style="margin:0 0 6px"><b>EMS:</b> ${esc(EMS[p.ems_status] || p.ems_status)}${p.ems_number ? ' · #' + esc(p.ems_number) : ''}${p.ems_expires ? ' · expires ' + esc(fDate(p.ems_expires)) : ''}</p>
+            ${d.certifications.length ? `<div class="adm-scroll"><table class="adm-table"><thead><tr><th>Name</th><th>Status</th><th>Number</th><th>Expires</th></tr></thead><tbody>${d.certifications.map((c) => `<tr><td>${esc(c.name)}</td><td>${esc(c.status.replace('_', ' '))}</td><td>${esc(c.number)}</td><td>${esc(fDate(c.expires))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="adm-muted" style="margin:0">No certifications added.</p>'}
+          </div>
+
+          <div class="adm-sec">
+            <h3 class="adm-h3">Session credits</h3>
+            <div class="adm-big">${d.credits.balance}</div><p class="adm-muted">credit${d.credits.balance === 1 ? '' : 's'} left</p>
+            <form class="adm-inline" data-credits novalidate>
+              <div class="field" style="flex:0 1 130px"><label for="cr-d">Change</label><select id="cr-d" name="dir"><option value="1">Add</option><option value="-1">Remove</option></select></div>
+              <div class="field" style="flex:0 1 100px"><label for="cr-n">Credits</label><input id="cr-n" name="n" type="number" min="1" max="100" step="1" value="1" inputmode="numeric" required></div>
+              <div class="field"><label for="cr-r">Reason</label><input id="cr-r" name="reason" maxlength="200" required placeholder="e.g. Makeup for cancelled class"></div>
+              <button class="btn btn--dark btn--sm btn--noarrow" type="submit">Save</button>
+            </form>
+            ${d.credits.ledger.length ? `<div class="adm-scroll" style="margin-top:10px"><table class="adm-table"><thead><tr><th>When</th><th class="num">Change</th><th>Reason</th><th>By</th></tr></thead><tbody>${d.credits.ledger.map((l) => `<tr><td>${esc(fDT(l.created_at))}</td><td class="num">${l.delta > 0 ? '+' : ''}${l.delta}</td><td>${esc(l.reason)}</td><td>${esc(l.admin_name || 'Customer')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="adm-muted" style="margin:8px 0 0">No credit history.</p>'}
+          </div>
+
+          <div class="adm-sec">
+            <h3 class="adm-h3">Membership</h3>
+            ${d.subscriptions.length ? d.subscriptions.map((s) => {
+              const pending = !!s.canceled_date && s.status !== 'CANCELED';
+              return `<div class="adm-order"><div class="adm-order__top"><span>${esc(s.plan)} ${pill(s.status, s.status === 'ACTIVE' ? (pending ? 'warn' : 'ok') : '')}</span></div>
+                <div class="adm-muted">${s.start_date ? 'Started ' + esc(fDate(s.start_date)) : ''}${s.charged_through_date ? ' · Paid through ' + esc(fDate(s.charged_through_date)) : ''}${s.canceled_date ? ' · Ends ' + esc(fDate(s.canceled_date)) : ''}</div>
+                <div class="adm-item__acts">
+                  ${['ACTIVE', 'PENDING', 'PAUSED'].includes(s.status) && !s.canceled_date ? `<button type="button" class="adm-row-btn is-danger" data-sub-cancel="${esc(s.id)}">Cancel at end of paid period</button>` : ''}
+                  ${pending ? `<button type="button" class="adm-row-btn" data-sub-undo="${esc(s.id)}">Undo cancel (keep membership)</button>` : ''}
+                </div></div>`;
+            }).join('') + (live.length ? '<p class="adm-muted" style="margin:8px 0 0">Square can only cancel at the end of the paid period. It stays active until then and is not charged again. To give money back for the current month, refund that month\'s charge in Square.</p>' : '') : '<p class="adm-muted" style="margin:0">No membership.</p>'}
+          </div>
+
+          <div class="adm-sec">
+            <h3 class="adm-h3">Orders</h3>
+            ${d.orders.length ? d.orders.map((o) => orderHtml(o)).join('') : '<p class="adm-muted" style="margin:0">No orders.</p>'}
+          </div>
+
+          <div class="adm-sec">
+            <h3 class="adm-h3">Event seats</h3>
+            ${d.seats.length ? `<div class="adm-list">${d.seats.map((s) => {
+              const e = s.events || {}; const past = e.starts_at && new Date(e.starts_at) < new Date();
+              return `<div class="adm-item"><span class="adm-item__main"><span class="adm-item__t">${esc(e.title || 'Deleted event')}</span><span class="adm-item__s">${esc(fDT(e.starts_at))}${e.place ? ' · ' + esc(e.place) : ''}</span></span>
+                <span class="adm-item__side">${s.status === 'reserved' ? pill(past ? 'Attended / past' : 'Booked', past ? '' : 'ok') : pill('Cancelled', 'bad')}${e.status === 'cancelled' ? pill('Event cancelled', 'bad') : ''}<span class="adm-muted">${esc(PAID[s.paid_with] || s.paid_with)}</span></span>
+                ${s.status === 'reserved' && !past ? `<span class="adm-item__acts"><button type="button" class="adm-row-btn is-danger" data-seat-cancel="${esc(s.id)}" data-paid="${esc(s.paid_with)}">Cancel seat</button></span>` : ''}</div>`;
+            }).join('')}</div>` : '<p class="adm-muted" style="margin:0">No event seats.</p>'}
+            <form class="adm-inline" data-seat-add style="margin-top:10px" novalidate>
+              <div class="field"><label for="sa-e">Add to an upcoming event (free)</label>
+                <select id="sa-e" name="eventId" ${addable.length ? '' : 'disabled'}>${addable.length ? addable.map((e) => `<option value="${esc(e.id)}">${esc(fDT(e.starts_at))} · ${esc(e.title)} · ${esc(e.place)}</option>`).join('') : '<option>No upcoming events to add</option>'}</select></div>
+              <button class="btn btn--dark btn--sm btn--noarrow" type="submit" ${addable.length ? '' : 'disabled'}>Add seat</button>
+            </form>
+          </div>`;
+
+        const target = { id: p.id, email: p.email, name: p.full_name };
+        box.querySelector('[data-back]').addEventListener('click', closeCustomer);
+
+        box.querySelector('[data-contact]').addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const f = new FormData(ev.target);
+          busy(ev.target.querySelector('[type=submit]'), async () => {
+            await api('/api/admin/customer', { id: p.id, full_name: f.get('full_name'), phone: f.get('phone') }, 'PATCH');
+            toast('Contact saved.'); refresh(); loadCustomers();
+          });
+        });
+
+        box.querySelector('[data-credits]').addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const f = new FormData(ev.target);
+          const n = Math.floor(Number(f.get('n')));
+          busy(ev.target.querySelector('[type=submit]'), async () => {
+            const r = await api('/api/admin/credits', { id: p.id, delta: n * Number(f.get('dir')), reason: f.get('reason') });
+            toast(`Credits saved. Balance is now ${r.balance}.`); refresh(); loadCustomers();
+          });
+        });
+
+        box.querySelector('[data-seat-add]').addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const eventId = new FormData(ev.target).get('eventId');
+          busy(ev.target.querySelector('[type=submit]'), async () => {
+            await api('/api/admin/registrations', { eventId, userId: p.id });
+            toast('Seat added.'); refresh(); loaded.events = false;
+          });
+        });
+
+        box.addEventListener('click', (ev) => {
+          const t = ev.target.closest('button'); if (!t) return;
+          const act = t.getAttribute('data-act');
+          if (act === 'reset') return busy(t, async () => {
+            const r = await api('/api/admin/reset', { id: p.id });
+            toast(r.sent ? 'Password reset email sent to ' + p.email + '.' : 'Reset email not sent: ' + (r.reason || 'unknown reason') + '.', !r.sent);
+          });
+          if (act === 'admin' || act === 'unadmin') return confirmRole(target, act === 'admin');
+          if (act === 'delete') return confirmDelete(target, live.length);
+          if (t.hasAttribute('data-refund')) return refundModal(d.orders.find((o) => o.id === t.getAttribute('data-refund')), refresh);
+          if (t.hasAttribute('data-sub-cancel')) return subAction(t.getAttribute('data-sub-cancel'), 'cancel', d.subscriptions);
+          if (t.hasAttribute('data-sub-undo')) return subAction(t.getAttribute('data-sub-undo'), 'undo', d.subscriptions);
+          if (t.hasAttribute('data-seat-cancel')) {
+            const paid = t.getAttribute('data-paid');
+            const extra = paid === 'credit' ? '<p class="adm-muted">This seat was paid with a credit. If you want to give it back, add 1 credit in Session credits.</p>'
+              : paid === 'card' || paid === 'member' ? '<p class="adm-muted">This does not refund money. Refund the order separately if needed.</p>' : '';
+            modal({ title: 'Cancel this seat?', ok: 'Cancel seat', danger: true, body: `<p>The seat opens up for someone else.</p>${extra}`,
+              submit: async () => { await api('/api/admin/registrations', { id: t.getAttribute('data-seat-cancel') }, 'PATCH'); toast('Seat cancelled.'); refresh(); loaded.events = false; } });
+          }
+        });
+      }
+
+      function confirmRole(t, make) {
+        modal({
+          title: make ? 'Make admin?' : 'Remove admin?', ok: make ? 'Make admin' : 'Remove admin', danger: !make,
+          body: make ? `<p><b>${esc(t.name || t.email)}</b> will be able to see every customer, refund orders and change anything in admin.</p>` : `<p><b>${esc(t.name || t.email)}</b> will lose admin access.</p>`,
+          submit: async () => { await api('/api/admin/customer', { id: t.id, role: make ? 'admin' : 'customer' }, 'PATCH'); toast(make ? 'Now an admin.' : 'Admin access removed.'); refresh(); loadCustomers(); },
+        });
+      }
+
+      function confirmDelete(t, liveSubs) {
+        modal({
+          title: 'Delete customer', ok: 'Delete forever', danger: true,
+          body: `<p>This deletes <b>${esc(t.name || t.email)}</b>'s login, profile, certifications, credits and photo. It can't be undone.</p>
+            <p>Orders and event seats stay on record without a name.</p>
+            ${liveSubs ? `<p class="notice">They have a live membership. It will be cancelled in Square first; it ends at the end of the paid period and won't charge again.</p>` : ''}
+            <div class="field"><label for="del-c">Type their email to confirm</label><input id="del-c" name="confirm" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(t.email)}"></div>`,
+          submit: async (f) => {
+            if (String(f.get('confirm') || '').trim().toLowerCase() !== t.email.toLowerCase()) throw new Error('The email does not match.');
+            const r = await api('/api/admin/customer', { id: t.id, confirm: f.get('confirm') }, 'DELETE');
+            toast('Customer deleted.' + (r.membershipsCancelled ? ' Membership cancelled in Square.' : ''));
+            closeCustomer(); loadCustomers();
+          },
+        });
+      }
+
+      function subAction(id, action, subs) {
+        const s = subs.find((x) => x.id === id); if (!s) return;
+        modal({
+          title: action === 'cancel' ? 'Cancel membership?' : 'Undo cancel?', ok: action === 'cancel' ? 'Cancel at period end' : 'Keep membership', danger: action === 'cancel',
+          body: action === 'cancel'
+            ? `<p>Square cancels at the end of the current paid period${s.charged_through_date ? ' (paid through ' + esc(fDate(s.charged_through_date)) + ')' : ''}. They keep member pricing until then and won't be charged again.</p><p class="adm-muted">Square does not support cancelling right away.</p>`
+            : `<p>The membership will keep renewing every month as before.</p>`,
+          submit: async () => {
+            const r = await api('/api/admin/subscription', { id, action });
+            toast(action === 'cancel' ? (r.subscription.canceled_date ? 'Membership ends ' + fDate(r.subscription.canceled_date) + '.' : 'Cancel sent to Square.') : 'Cancel undone. Membership continues.');
+            refresh(); loadCustomers();
+          },
+        });
+      }
+
+      /* ---------- Refund (used by Customers and Orders) ---------- */
+      function refundModal(o, after) {
+        if (!o) return;
+        const left = o.total_cents - o.refunded_cents;
+        const hasSeats = (o.order_items || []).some((i) => i.kind === 'event');
+        modal({
+          title: `Refund order #${o.number}`, ok: 'Refund', danger: true,
+          body: `<p>Paid ${esc(usd(o.total_cents))}${o.refunded_cents ? `, already refunded ${esc(usd(o.refunded_cents))}` : ''}. Up to <b>${esc(usd(left))}</b> can be refunded.</p>
+            ${conn.square ? '' : '<p class="notice">Square is not connected yet, so refunds will fail.</p>'}
+            <div class="field"><label for="rf-a">Amount ($)</label><input id="rf-a" name="amount" type="number" min="0.01" step="0.01" max="${(left / 100).toFixed(2)}" value="${(left / 100).toFixed(2)}" inputmode="decimal" required></div>
+            <div class="field"><label for="rf-r">Reason (optional, shown in Square)</label><input id="rf-r" name="reason" maxlength="192"></div>
+            ${hasSeats ? '<label class="adm-check"><input type="checkbox" name="freeSeats"><span>Also free their event seats from this order</span></label>' : ''}
+            <p class="adm-muted">The money goes back to their card through Square, and we email them a refund note.</p>`,
+          submit: async (f) => {
+            const cents = Math.round(Number(f.get('amount')) * 100);
+            if (!(cents > 0)) throw new Error('Enter an amount.');
+            if (cents > left) throw new Error('That is more than can be refunded (' + usd(left) + ').');
+            const r = await api('/api/admin/refund', { orderId: o.id, amountCents: cents, reason: f.get('reason'), freeSeats: f.get('freeSeats') === 'on' });
+            toast(`Refunded ${usd(cents)}${r.squareStatus === 'PENDING' ? ' (Square is processing it)' : ''}.${r.seatsFreed ? ` ${r.seatsFreed} seat${r.seatsFreed === 1 ? '' : 's'} freed.` : ''} ${mailNote(r.mail, 'Customer emailed.')}`, !r.mail.sent);
+            if (after) after();
+            if (after !== loadOrders) loaded.orders = false;
+            loaded.events = false;
+          },
+        });
+      }
+
+      /* =====================================================================
+         Events
+         ===================================================================== */
+      let eScope = 'upcoming', events = [];
+      async function loadEvents() {
+        const box = $('[data-e-list]');
+        box.innerHTML = '<p class="adm-muted">Loading…</p>';
+        try {
+          ({ events } = await api('/api/admin/events?scope=' + eScope));
+          if (!events.length) { box.innerHTML = empty(eScope === 'past' ? 'No past events.' : 'No upcoming events. Tap "New event" to add one.'); return; }
+          box.innerHTML = `<div class="adm-list">${events.map((e) => {
+            const full = e.capacity && e.seats >= e.capacity;
+            return `<div class="adm-item"><span class="adm-item__main">
+                <span class="adm-item__t">${esc(fDay(e.starts_at))} · ${esc(fTime(e.starts_at))}–${esc(fTime(e.ends_at))}</span>
+                <span class="adm-item__s"><b>${esc(e.title)}</b> · ${esc(e.place)}${e.address ? ' · ' + esc(e.address) : ''}</span></span>
+              <span class="adm-item__side">${e.status === 'cancelled' ? pill('Cancelled', 'bad') : full ? pill('Full', 'warn') : ''}<b>${e.seats}${e.capacity ? ' / ' + e.capacity : ''} seat${e.seats === 1 && !e.capacity ? '' : 's'}</b><span>${e.price_cents ? esc(usd(e.price_cents)) : 'Free'}</span></span>
+              <span class="adm-item__acts">
+                <button type="button" class="adm-row-btn" data-e-roster="${esc(e.id)}">Roster</button>
+                <button type="button" class="adm-row-btn" data-e-edit="${esc(e.id)}">Edit</button>
+                ${e.status === 'cancelled' ? `<button type="button" class="adm-row-btn" data-e-restore="${esc(e.id)}">Restore</button>` : eScope === 'upcoming' ? `<button type="button" class="adm-row-btn is-danger" data-e-cancel="${esc(e.id)}">Cancel event</button>` : ''}
+              </span></div>`;
+          }).join('')}</div>`;
+        } catch (e) { box.innerHTML = errBox(e); }
+      }
+      $$('[data-e-scope]').forEach((b) => b.addEventListener('click', () => {
+        eScope = b.getAttribute('data-e-scope');
+        $$('[data-e-scope]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        $('[data-roster]').hidden = true; loadEvents();
+      }));
+      $('[data-e-new]').addEventListener('click', () => eventForm(null));
+      $('[data-e-list]').addEventListener('click', (ev) => {
+        const t = ev.target.closest('button'); if (!t) return;
+        const find = (a) => events.find((e) => e.id === t.getAttribute(a));
+        if (t.hasAttribute('data-e-edit')) eventForm(find('data-e-edit'));
+        if (t.hasAttribute('data-e-roster')) showRoster(t.getAttribute('data-e-roster'));
+        if (t.hasAttribute('data-e-cancel')) cancelEvent(find('data-e-cancel'));
+        if (t.hasAttribute('data-e-restore')) busy(t, async () => { await api('/api/admin/events', { id: t.getAttribute('data-e-restore'), restore: true }, 'PATCH'); toast('Event restored.'); loadEvents(); });
+      });
+
+      function eventForm(e) {
+        const s = e ? vegasParts(e.starts_at) : null, en = e ? vegasParts(e.ends_at) : null;
+        modal({
+          title: e ? 'Edit event' : 'New event', ok: e ? 'Save changes' : 'Create event',
+          body: `<div class="field"><label for="ev-t">Title</label><input id="ev-t" name="title" maxlength="120" value="${esc(e ? e.title : 'Group workout')}"></div>
+            <div class="adm-grid2">
+              <div class="field"><label for="ev-d">Date</label><input id="ev-d" name="date" type="date" required value="${esc(s ? s.date : '')}"></div>
+              <div class="field"><label for="ev-s">Start (Las Vegas time)</label><input id="ev-s" name="start" type="time" required value="${esc(s ? s.time : '')}"></div>
+              <div class="field"><label for="ev-e">End</label><input id="ev-e" name="end" type="time" required value="${esc(en ? en.time : '')}"></div>
+            </div>
+            <div class="field"><label for="ev-p">Place</label><input id="ev-p" name="place" maxlength="160" required value="${esc(e ? e.place : '')}" placeholder="e.g. Sunset Park"></div>
+            <div class="field"><label for="ev-a">Address</label><input id="ev-a" name="address" maxlength="240" value="${esc(e ? e.address : '')}"></div>
+            <div class="adm-grid2">
+              <div class="field"><label for="ev-pr">Price ($)</label><input id="ev-pr" name="price" type="number" min="0" step="0.01" inputmode="decimal" required value="${esc(e ? (e.price_cents / 100).toFixed(2) : '10.00')}"></div>
+              <div class="field"><label for="ev-c">Capacity</label><input id="ev-c" name="capacity" type="number" min="1" step="1" inputmode="numeric" value="${esc(e && e.capacity ? e.capacity : '')}" placeholder="No limit"></div>
+            </div>
+            <div class="field"><label for="ev-n">Notes</label><textarea id="ev-n" name="notes" maxlength="2000">${esc(e ? e.notes : '')}</textarea></div>
+            ${e && e.seats ? `<p class="adm-muted">${e.seats} seat${e.seats === 1 ? ' is' : 's are'} booked. People are not emailed about changes; contact them from the roster.</p>` : ''}`,
+          submit: async (f) => {
+            const payload = Object.fromEntries(['title', 'date', 'start', 'end', 'place', 'address', 'price', 'capacity', 'notes'].map((k) => [k, String(f.get(k) ?? '')]));
+            if (e) await api('/api/admin/events', { id: e.id, ...payload }, 'PATCH'); else await api('/api/admin/events', payload);
+            toast(e ? 'Event saved.' : 'Event created.'); loadEvents();
+          },
+        });
+      }
+
+      function cancelEvent(e) {
+        if (!e) return;
+        modal({
+          title: 'Cancel event?', ok: 'Cancel event', danger: true,
+          body: `<p><b>${esc(e.title)}</b>, ${esc(fDT(e.starts_at))} at ${esc(e.place)}.</p>
+            ${e.seats ? `<p class="notice"><b>${e.seats} seat${e.seats === 1 ? ' is' : 's are'} booked.</b> Cancelling does not email or refund anyone. Print the roster to contact them, then refund from Orders or add credits.</p>` : '<p>No one has booked yet.</p>'}
+            <p class="adm-muted">The event disappears from the public events page.</p>`,
+          submit: async () => {
+            try { await api('/api/admin/events', { id: e.id, cancel: true, seatsAcknowledged: e.seats }, 'PATCH'); }
+            catch (err) { if (err.data && err.data.needsConfirm) { loadEvents(); throw new Error(`Seats changed: ${err.data.seats} now booked. Close and try again.`); } throw err; }
+            toast('Event cancelled.' + (e.seats ? ' Remember to contact the people booked.' : '')); loadEvents();
+          },
+        });
+      }
+
+      async function showRoster(id) {
+        const box = $('[data-roster]');
+        box.hidden = false; box.innerHTML = '<p class="adm-muted">Loading roster…</p>';
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        try {
+          const { event: e, roster } = await api('/api/admin/registrations?event=' + encodeURIComponent(id));
+          box.innerHTML = `
+            <div class="adm-bar adm-noprint"><h2 class="adm-h2">Roster</h2><span style="display:flex;gap:8px"><button type="button" class="btn btn--dark btn--sm btn--noarrow" data-print ${roster.length ? '' : 'disabled'}>Print</button><button type="button" class="adm-row-btn" data-roster-close>Close</button></span></div>
+            <p class="adm-print-only" style="font-weight:900;font-size:14pt;margin:0">F.I.T. roster</p>
+            <p style="margin:0 0 8px"><b>${esc(e.title)}</b> · ${esc(fDay(e.starts_at))}, ${esc(fTime(e.starts_at))}–${esc(fTime(e.ends_at))} · ${esc(e.place)}${e.address ? ', ' + esc(e.address) : ''} ${e.status === 'cancelled' ? pill('Cancelled', 'bad') : ''}</p>
+            <p class="adm-muted" style="margin:0 0 8px">${roster.length} booked${e.capacity ? ' of ' + e.capacity : ''}</p>
+            ${roster.length ? `<div class="adm-scroll"><table class="adm-table"><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Paid with</th><th>EMS</th><th class="adm-print-only">Signed in</th></tr></thead><tbody>${roster.map((r, i) => {
+              const p = r.profiles || {};
+              return `<tr><td>${i + 1}</td><td>${esc(p.full_name || (r.user_id ? '' : 'Deleted account'))}</td><td>${p.email ? `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : ''}</td><td>${p.phone ? `<a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(p.phone)}</a>` : ''}</td><td>${esc(PAID[r.paid_with] || r.paid_with)}</td><td>${esc(EMS[p.ems_status] || p.ems_status || '')}${p.ems_expires ? ' <span class="adm-muted">exp ' + esc(fDate(p.ems_expires)) + '</span>' : ''}</td><td class="adm-print-only sign"></td></tr>`;
+            }).join('')}</tbody></table></div>` : empty('No one is booked yet.')}`;
+          box.querySelector('[data-roster-close]').addEventListener('click', () => (box.hidden = true));
+          const pr = box.querySelector('[data-print]');
+          if (pr) pr.addEventListener('click', () => { document.body.classList.add('printing'); print(); });
+        } catch (e) { box.innerHTML = errBox(e); }
+      }
+      addEventListener('afterprint', () => document.body.classList.remove('printing'));
+
+      /* =====================================================================
+         Orders
+         ===================================================================== */
+      let orders = [];
+      async function loadOrders() {
+        const box = $('[data-o-list]'), status = $('[data-o-status]').value;
+        box.innerHTML = '<p class="adm-muted">Loading…</p>';
+        try {
+          ({ orders } = await api('/api/admin/orders' + (status ? '?status=' + status : '')));
+          box.innerHTML = orders.length ? `<p class="adm-muted">${orders.length === 150 ? 'Newest 150' : orders.length} order${orders.length === 1 ? '' : 's'}</p><div class="adm-sec">${orders.map((o) => orderHtml(o, true)).join('')}</div>` : empty(status ? 'No orders with that status.' : 'No orders yet.');
+        } catch (e) { box.innerHTML = errBox(e); }
+      }
+      $('[data-o-status]').addEventListener('change', loadOrders);
+      $('[data-o-reload]').addEventListener('click', loadOrders);
+      $('[data-o-list]').addEventListener('click', (ev) => {
+        const t = ev.target.closest('[data-refund]');
+        if (t) refundModal(orders.find((o) => o.id === t.getAttribute('data-refund')), loadOrders);
+      });
+
+      /* =====================================================================
+         Activity
+         ===================================================================== */
+      const ACTIONS = {
+        'customer.create': 'Added customer', 'customer.update': 'Edited contact', 'customer.make_admin': 'Made admin', 'customer.remove_admin': 'Removed admin',
+        'customer.delete': 'Deleted customer', 'customer.delete_failed': 'Delete failed', 'customer.reset_password': 'Sent password reset', 'customer.reset_failed': 'Password reset failed',
+        'credits.add': 'Added credits', 'credits.remove': 'Removed credits', 'membership.cancel_at_period_end': 'Cancelled membership (period end)', 'membership.undo_cancel': 'Undid membership cancel',
+        'order.refund': 'Refunded order', 'order.refund_failed': 'Refund failed', 'event.create': 'Created event', 'event.update': 'Edited event', 'event.cancel': 'Cancelled event', 'event.restore': 'Restored event',
+        'seat.add': 'Added seat', 'seat.cancel': 'Cancelled seat',
+      };
+      function summary(a) {
+        const d = a.details || {};
+        switch (a.action) {
+          case 'credits.add': case 'credits.remove': return `${d.delta > 0 ? '+' : ''}${d.delta} (${d.reason}), balance ${d.balance_after}`;
+          case 'order.refund': return `#${d.order} ${usd(d.amount_cents)}${d.seats_freed ? `, ${d.seats_freed} seat(s) freed` : ''}`;
+          case 'order.refund_failed': return `#${d.order} ${usd(d.amount_cents)}: ${d.error || d.status || ''}`;
+          case 'event.create': case 'event.update': case 'event.cancel': case 'event.restore': case 'seat.add': case 'seat.cancel':
+            return `${d.title || ''}${d.starts_at ? ', ' + fDT(d.starts_at) : ''}${d.seats_booked ? `, ${d.seats_booked} booked` : ''}`;
+          case 'customer.reset_password': return d.sent ? 'email sent' : 'email not sent: ' + (d.reason || '');
+          case 'customer.create': return d.invite ? (d.invite_sent ? 'invite emailed' : 'invite not sent') : '';
+          case 'customer.update': return Object.keys(d).join(', ');
+          case 'customer.delete_failed': return d.error || '';
+          default: return '';
+        }
+      }
+      let auditOldest = null;
+      async function loadActivity(more = false) {
+        const box = $('[data-a-list]'), btn = $('[data-a-more]');
+        if (!more) { box.innerHTML = '<p class="adm-muted">Loading…</p>'; auditOldest = null; }
+        try {
+          const { entries } = await api('/api/admin/audit' + (more && auditOldest ? '?before=' + encodeURIComponent(auditOldest) : ''));
+          const html = entries.map((a) => `<tr><td class="nw">${esc(fDT(a.created_at))}</td><td>${esc((a.profiles && (a.profiles.full_name || a.profiles.email)) || 'Removed admin')}</td><td><b>${esc(ACTIONS[a.action] || a.action)}</b></td><td>${esc(a.target_email || '')}</td><td>${esc(summary(a))}</td></tr>`).join('');
+          if (!more) box.innerHTML = entries.length ? `<div class="adm-sec adm-scroll"><table class="adm-table"><thead><tr><th>When</th><th>Admin</th><th>Action</th><th>Customer</th><th>Details</th></tr></thead><tbody data-a-rows>${html}</tbody></table></div>` : empty('Nothing has been changed in admin yet.');
+          else $('[data-a-rows]').insertAdjacentHTML('beforeend', html);
+          if (entries.length) auditOldest = entries[entries.length - 1].created_at;
+          btn.hidden = entries.length < 100;
+        } catch (e) { if (!more) box.innerHTML = errBox(e); else toast(e.message, true); }
+      }
+      $('[data-a-reload]').addEventListener('click', () => loadActivity());
+      $('[data-a-more]').addEventListener('click', () => loadActivity(true));
+
+      /* ---------- Start ---------- */
+      if (sb) sb.auth.onAuthStateChange((evt) => { if (evt === 'SIGNED_OUT') { me = null; $('[data-who]').hidden = true; gate('signin'); } });
+      boot();
+    </script>
+  </body>
+</html>

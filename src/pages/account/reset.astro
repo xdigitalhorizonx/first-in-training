@@ -1,0 +1,106 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Choose a new password" description="Set a new password for your F.I.T. account." path="/account/reset" noindex crumbs={[{ name: 'Account', path: '/account' }, { name: 'New password', path: '/account/reset' }]}>
+  <section class="phero phero--plain">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Home</a><span>/</span><a href="/account">Account</a><span>/</span><span>New password</span></div>
+      <h1 data-title>New password</h1>
+      <p class="lede" data-lede>Checking your link…</p>
+    </div>
+  </section>
+  <section class="section bg-concrete grain">
+    <div class="wrap">
+      <div class="tag box">
+        <div data-state="checking"><p role="status">Checking your link…</p></div>
+
+        <div data-state="off" hidden>
+          <p class="notice">Accounts are not connected on this site yet, so password links can't be used. Please contact F.I.T.</p>
+          <a class="btn btn--sm" href="/contact">Contact us</a>
+        </div>
+
+        <div data-state="bad" hidden>
+          <h2 class="h3">This link has expired or was already used</h2>
+          <p data-bad-msg>Reset links work once and expire after 1 hour. Ask for a new one below.</p>
+          <a class="btn btn--sm" href="/account?tab=forgot">Send me a new link</a>
+        </div>
+
+        <form data-state="form" class="pw-form" hidden novalidate>
+          <p class="mono email" data-email></p>
+          <div class="field">
+            <label for="pw1">New password</label>
+            <input id="pw1" name="pw1" type="password" autocomplete="new-password" minlength="8" required />
+            <span class="hint">8 characters or more.</span>
+          </div>
+          <div class="field">
+            <label for="pw2">Type it again</label>
+            <input id="pw2" name="pw2" type="password" autocomplete="new-password" minlength="8" required />
+          </div>
+          <p class="msg" role="alert"></p>
+          <button class="btn" type="submit">Save new password</button>
+        </form>
+
+        <div data-state="done" hidden>
+          <h2 class="h3">Password saved</h2>
+          <p>You're signed in. Taking you to your account…</p>
+          <a class="btn btn--sm" href="/account">Go to my account</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <style>
+    .box { max-width: 560px; }
+    .box:hover { transform: none; }
+    .pw-form { display: grid; gap: var(--s3); }
+    .pw-form .msg { color: var(--signal-ink); min-height: 1.2em; margin: 0; }
+    .email { font-size: .9rem; margin: 0; word-break: break-all; }
+  </style>
+  <script>
+    import { sb, sbReady } from '../../scripts/sb.js';
+    const states = [...document.querySelectorAll('[data-state]')];
+    const show = (name) => states.forEach((el) => { el.hidden = el.dataset.state !== name; });
+    const lede = document.querySelector('[data-lede]');
+
+    const q = new URLSearchParams(location.search);
+    const tokenHash = q.get('token_hash') || '';
+    const type = q.get('type') === 'invite' ? 'invite' : 'recovery';
+    if (type === 'invite') { document.querySelector('[data-title]').textContent = 'Set your password'; }
+
+    async function start() {
+      if (!sbReady) { lede.textContent = 'Accounts are not connected yet.'; show('off'); return; }
+      if (!tokenHash) { lede.textContent = 'This link is missing its code.'; document.querySelector('[data-bad-msg]').textContent = 'Open the link straight from the email, or ask for a new one below.'; show('bad'); return; }
+      // Clean the token out of the address bar so it isn't left in history.
+      history.replaceState(null, '', location.pathname);
+      const { data, error } = await sb.auth.verifyOtp({ token_hash: tokenHash, type });
+      if (error || !data?.session) {
+        lede.textContent = 'This link no longer works.';
+        if (error && !/expired|invalid|not found|used/i.test(error.message)) document.querySelector('[data-bad-msg]').textContent = 'We could not check this link (' + error.message + '). Ask for a new one below.';
+        show('bad'); return;
+      }
+      lede.textContent = 'Choose a password you don’t use anywhere else.';
+      document.querySelector('[data-email]').textContent = 'Account: ' + (data.user?.email || '');
+      show('form');
+      document.getElementById('pw1').focus();
+    }
+
+    document.querySelector('[data-state="form"]').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.currentTarget, msg = f.querySelector('.msg'), btn = f.querySelector('button');
+      const a = f.pw1.value, b = f.pw2.value;
+      msg.textContent = '';
+      if (a.length < 8) { msg.textContent = 'Use at least 8 characters.'; return; }
+      if (a !== b) { msg.textContent = 'The two passwords don’t match.'; return; }
+      btn.disabled = true;
+      const { error } = await sb.auth.updateUser({ password: a });
+      btn.disabled = false;
+      if (error) {
+        msg.textContent = /session|expired|jwt/i.test(error.message) ? 'Your link timed out. Ask for a new one from the sign-in page.' : /different|same/i.test(error.message) ? 'Pick a password different from your old one.' : error.message;
+        return;
+      }
+      show('done'); lede.textContent = 'All set.';
+      setTimeout(() => { location.href = '/account'; }, 1500);
+    });
+
+    start().catch((err) => { lede.textContent = 'This link no longer works.'; document.querySelector('[data-bad-msg]').textContent = 'Something went wrong (' + (err?.message || err) + '). Ask for a new link below.'; show('bad'); });
+  </script>
+</Base>

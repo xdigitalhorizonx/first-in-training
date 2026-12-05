@@ -1,15 +1,42 @@
 ---
 import Base from '../layouts/Base.astro';
-import { sessionInfo, pastSessions, upcomingSessions, money, dollars } from '../data/products.js';
+import { sessionInfo, pastSessions, money, dollars } from '../data/products.js';
 import { site } from '../data/site.js';
-const day = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+import { configured } from '../lib/env';
+import { db } from '../lib/supabase';
+import { fmtDay, fmtTime } from '../lib/pricing';
+// Rendered per request so new events from /admin show right away (cached briefly at the edge).
+export const prerender = false;
+const vegasDate = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+const day = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
+
+type Ev = { id: string; title: string; starts_at: string; ends_at: string; place: string; address: string; price_cents: number; capacity: number | null; left: number | null };
+let upcoming: Ev[] = [];
+let loadError = false;
+let past: { date: string; name: string; time: string; place: string }[] = pastSessions;
+if (configured.supabase()) {
+  try {
+    const { data, error } = await db().from('events').select('*').eq('status', 'scheduled').gt('starts_at', new Date().toISOString()).order('starts_at').limit(30);
+    if (error) throw error;
+    const ids = (data || []).map((e: any) => e.id);
+    const taken = new Map<string, number>();
+    if (ids.length) {
+      const { data: regs } = await db().from('event_registrations').select('event_id').in('event_id', ids).eq('status', 'reserved');
+      for (const r of regs || []) taken.set(r.event_id, (taken.get(r.event_id) || 0) + 1);
+    }
+    upcoming = (data || []).map((e: any) => ({ ...e, left: e.capacity ? Math.max(0, e.capacity - (taken.get(e.id) || 0)) : null }));
+    const { data: done } = await db().from('events').select('title, starts_at, ends_at, place').eq('status', 'scheduled').lte('starts_at', new Date().toISOString()).order('starts_at', { ascending: false }).limit(5);
+    if (done?.length) past = done.map((e: any) => ({ date: vegasDate(e.starts_at), name: e.title, time: `${fmtTime(e.starts_at)} to ${fmtTime(e.ends_at)}`, place: e.place }));
+  } catch (e) { console.error('[events]', e); loadError = true; }
+}
 // Event schema only for real, upcoming dates. Past sessions are not marked up.
-const graph = upcomingSessions.map((s) => ({
-  '@type': 'Event', '@id': `${site.url}/events#${s.id}`, name: `F.I.T. ${s.name}`, startDate: s.start, endDate: s.end,
+const graph = upcoming.map((s) => ({
+  '@type': 'Event', '@id': `${site.url}/events#${s.id}`, name: `F.I.T. ${s.title}`, startDate: s.starts_at, endDate: s.ends_at,
   eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
   location: { '@type': 'Place', name: s.place, ...(s.address ? { address: s.address } : {}) },
   organizer: { '@id': site.url + '/#business' }, description: sessionInfo.what,
-  offers: { '@type': 'Offer', price: dollars(sessionInfo.price), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: `${site.url}/events` },
+  offers: { '@type': 'Offer', price: dollars(s.price_cents), priceCurrency: 'USD', availability: s.left === 0 ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock', url: `${site.url}/events` },
 }));
 ---
 <Base preload="/img/hose-carry-stairs.webp" title="Group sessions and events" description="Two-hour, academy-style group workouts for firefighter candidates in Las Vegas parks. $10 a session, and your first one is free." crumbs={[{ name: 'Events', path: '/events' }]} graph={graph}>
@@ -28,30 +55,31 @@ const graph = upcomingSessions.map((s) => ({
     <div class="wrap ev">
       <div class="ev__main">
         <h2>Upcoming sessions</h2>
-        {upcomingSessions.length ? (
+        {upcoming.length ? (
           <ul class="ev__list">
-            {upcomingSessions.map((s) => (
+            {upcoming.map((s) => (
               <li class="tag ev__item">
                 <span class="tag__stripe"></span>
-                <div class="ev__date"><b>{day(s.date).split(', ')[1]}</b><span>{day(s.date).split(',')[0]}</span></div>
-                <div class="ev__info"><h3>{s.name}</h3><p>{s.time} · {s.place}</p></div>
-                <form data-add data-id={s.id} data-name={`${s.name} ${day(s.date)}`} data-cents={sessionInfo.price} data-img="/img/group-majestic-park.webp" data-url="/events">
-                  <button class="btn btn--sm" type="submit">Reserve · {money(sessionInfo.price)}</button>
+                <div class="ev__date"><b>{fmtDay(s.starts_at).split(', ')[1]}</b><span>{fmtDay(s.starts_at).split(',')[0]}</span></div>
+                <div class="ev__info"><h3>{s.title}</h3><p>{fmtTime(s.starts_at)} to {fmtTime(s.ends_at)} · {s.place}</p>{s.address && <p class="ev__addr">{s.address}</p>}{s.left !== null && <p class="ev__left">{s.left === 0 ? 'Full' : `${s.left} spot${s.left === 1 ? '' : 's'} left`}</p>}</div>
+                {s.left === 0 ? <span class="chip chip--line">Full</span> : (
+                <form data-add data-id={`event:${s.id}`} data-name={`${s.title}, ${fmtDay(s.starts_at)}`} data-variant-label={s.place} data-cents={s.price_cents} data-img="/img/group-majestic-park.webp" data-url="/events">
+                  <button class="btn btn--sm" type="submit">Reserve · {money(s.price_cents)}</button>
                   <p class="ev__added" aria-live="polite" data-added></p>
-                </form>
+                </form>)}
               </li>
             ))}
           </ul>
         ) : (
           <div class="ev__empty">
-            <p class="ev__empty-h">No new dates are posted yet.</p>
+            <p class="ev__empty-h">{loadError ? 'Dates could not load.' : 'No new dates are posted yet.'}</p>
             <p>F.I.T. posts each session a few days ahead. Follow <a href={site.instagram} rel="noopener">@firstintraininglv on Instagram</a> for the next date, or email <a href={`mailto:${site.email}`}>{site.email}</a> and ask to be told.</p>
           </div>
         )}
 
         <h2 class="ev__past-h">Recent sessions</h2>
         <ul class="ev__past">
-          {pastSessions.map((s) => (
+          {past.map((s) => (
             <li><span class="mono">{day(s.date)}</span><span>{s.name}</span><span>{s.time} · {s.place}</span><span class="chip chip--line">Ended</span></li>
           ))}
         </ul>
@@ -64,7 +92,7 @@ const graph = upcomingSessions.map((s) => ({
         <h3>Waiver</h3>
         <p>{sessionInfo.waiver}</p>
         <h3>First session</h3>
-        <p>{sessionInfo.firstFree} Tick the box at checkout.</p>
+        <p>{sessionInfo.firstFree} It comes off automatically at checkout.</p>
         <p class="ev__fine">{sessionInfo.sales}</p>
         <a class="btn btn--gold btn--sm" href="/ready">Check your numbers first</a>
       </aside>
@@ -86,6 +114,7 @@ const graph = upcomingSessions.map((s) => ({
   .ev__date b { font-size: 1.6rem; } .ev__date span { font-size: .8rem; letter-spacing: .1em; }
   .ev__info h3 { margin: 0; } .ev__info p { margin: 4px 0 0; color: var(--steel); }
   .ev__added { margin: 6px 0 0; font-size: .85rem; }
+  .ev__addr { font-size: .9rem; } .ev__left { font-family: var(--f-mono); font-size: .8rem; color: var(--engine) !important; }
   .ev__empty { border: 2px dashed var(--steel); padding: var(--s4); margin-bottom: var(--s5); background: rgba(255,255,255,.55); }
   .ev__empty-h { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: var(--step-3); margin: 0 0 8px; line-height: 1; }
   .ev__empty p:last-child { margin: 0; }

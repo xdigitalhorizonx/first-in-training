@@ -173,7 +173,7 @@ const graph = [{
       const key = 'fit.ready.v1'; const all = JSON.parse(localStorage.getItem(key) || '{}'); const who = u ? u.email : '_guest';
       (all[who] = all[who] || []).push({ at: new Date().toISOString(), verdict: v.textContent, results: rows.map((r) => ({ id: r.st.id, label: r.st.label, value: show(r.st, r.v), lvl: r.lvl })) });
       localStorage.setItem(key, JSON.stringify(all));
-      saved.textContent = u ? 'Saved to your demo account history.' : 'Sign in to a demo account to keep a history of your checks.';
+      saved.textContent = u ? 'Saved to your account history on this device.' : 'Sign in to keep a history of your checks.';
     } catch { saved.textContent = ''; }
     out.focus({ preventScroll: true }); out.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   });
