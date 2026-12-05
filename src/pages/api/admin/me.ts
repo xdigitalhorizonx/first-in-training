@@ -12,3 +12,5 @@ export const GET = route(async ({ request }) => {
     connected: { square: configured.square(), email: configured.resend() },
   });
 });
+
+export const ALL = () => new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: { 'content-type': 'application/json' } });

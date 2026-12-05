@@ -37,3 +37,6 @@ export const POST = route(async ({ request }) => {
   await audit(admin.id, b.action === 'cancel' ? 'membership.cancel_at_period_end' : 'membership.undo_cancel', target, { square_subscription_id: s.square_subscription_id, ...row });
   return json({ ok: true, subscription: { ...s, ...row } });
 });
+
+// Any other method: answer 405 instead of letting Astro render an error page.
+export const ALL = () => new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: { 'content-type': 'application/json' } });

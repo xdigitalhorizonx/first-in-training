@@ -25,3 +25,6 @@ export const POST = route(async ({ request }) => {
   if (r.sent) await db().from('profiles').update({ welcome_sent_at: new Date().toISOString() }).eq('id', data.user.id);
   return json({ ok: true });
 });
+
+// Any other method: answer 405 instead of letting Astro render an error page.
+export const ALL = () => new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: { 'content-type': 'application/json' } });

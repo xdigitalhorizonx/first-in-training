@@ -122,3 +122,6 @@ export const POST = route(async ({ request }) => {
 
   return json({ ok: true, order: { id: order.id, number: order.number, total: priced.total, receiptUrl, emailSent: !!mail.sent }, membershipNote });
 });
+
+// Any other method: answer 405 instead of letting Astro render an error page.
+export const ALL = () => new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: { 'content-type': 'application/json' } });

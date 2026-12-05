@@ -19,3 +19,6 @@ export const POST = route(async ({ request }) => {
   await audit(admin.id, delta > 0 ? 'credits.add' : 'credits.remove', { id: p.id, email: p.email }, { delta, reason, balance_before: before, balance_after: before + delta });
   return json({ ok: true, balance: before + delta });
 });
+
+// Any other method: answer 405 instead of letting Astro render an error page.
+export const ALL = () => new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: { 'content-type': 'application/json' } });

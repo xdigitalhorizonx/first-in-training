@@ -6,3 +6,7 @@ dist/
 *.log
 .env
 .vercel
+
+.vercel
+.env*
+!.env.example

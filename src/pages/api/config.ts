@@ -9,3 +9,5 @@ export const GET = () => json({
   email: configured.resend(),
   square: configured.square() ? { appId: env.squareAppId(), locationId: env.squareLocation(), env: env.squareEnv() } : null,
 });
+
+export const ALL = () => new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: { 'content-type': 'application/json' } });

@@ -12,3 +12,5 @@ export const GET = route(async ({ request, url }) => {
   if (error) throw error;
   return json({ entries: data || [] });
 });
+
+export const ALL = () => new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: { 'content-type': 'application/json' } });

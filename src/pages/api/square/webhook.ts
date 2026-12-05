@@ -38,3 +38,6 @@ export const POST = async ({ request }: { request: Request }) => {
   } catch (e) { console.error('[webhook]', evt?.type, e); return json({ error: 'sync failed' }, 500); }
   return json({ ok: true });
 };
+
+// Any other method: answer 405 instead of letting Astro render an error page.
+export const ALL = () => new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: { 'content-type': 'application/json' } });

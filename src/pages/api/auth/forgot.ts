@@ -19,3 +19,6 @@ export const POST = route(async ({ request }) => {
   await mails.reset(email, resetLink(data.properties.hashed_token));
   return reply;
 });
+
+// Any other method: answer 405 instead of letting Astro render an error page.
+export const ALL = () => new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: { 'content-type': 'application/json' } });
